@@ -35,7 +35,7 @@ This course is based on Professor Amitabh Basu's [*Convexity and its Application
 | Sep 24 | [Polarity, pointed cones, and convex-set representations]({{ '/teaching/convexity/fall-2026/slides/Lecture-07-Sept-24.pdf' | relative_url }}) |
 | Sep 29 | [Points, rays, and polyhedral extreme points]({{ '/teaching/convexity/fall-2026/slides/Lecture-08-Sept-29.pdf' | relative_url }}) |
 | Oct 1 | [Polyhedra: extreme points and Minkowski–Weyl]({{ '/teaching/convexity/fall-2026/slides/Lecture-09-Oct-1.pdf' | relative_url }}) |
-| Oct 6 | [Polyhedra: linear alternatives, valid inequalities, and feasibility]({{ '/teaching/convexity/fall-2026/slides/Lecture-10-Oct-6.pdf' | relative_url }}) (21 MB) |
+| Oct 6 | [Polyhedra: linear alternatives, valid inequalities, and feasibility]({{ '/teaching/convexity/fall-2026/slides/Lecture-10-Oct-6.pdf' | relative_url }}) |
 | Oct 8 | [Convex functions: epigraphs, Jensen’s inequality, and continuity]({{ '/teaching/convexity/fall-2026/slides/Lecture-11-Oct-8.pdf' | relative_url }}) |
 | Oct 15 | [Convex functions: epigraphs and subgradients]({{ '/teaching/convexity/fall-2026/slides/Lecture-12-Oct-15.pdf' | relative_url }}) |
 | Oct 20 | [Continuity and differentiability]({{ '/teaching/convexity/fall-2026/slides/Lecture-13-Oct-20.pdf' | relative_url }}) |
