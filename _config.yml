@@ -27,6 +27,10 @@ plugins:
 
 sass:
   quiet_deps: true
+  # Clean Blog / Bootstrap 4 still require @import for GitHub Pages compatibility.
+  # Remove this exception when the theme and hosted build support Sass modules.
+  silence_deprecations:
+    - import
 
 # # Customizing
 # kramdown:

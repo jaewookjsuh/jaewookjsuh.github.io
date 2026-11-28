@@ -1,0 +1,566 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="Explore gauges, radial functions, positive homogeneity, and asymmetric convex sets in an offline mathematical teaching demo.">
+<title>Gauge function · Convexity Lab</title>
+<style>
+:root{color-scheme:light;--bg:#f3f5f8;--panel:#fff;--ink:#182c49;--muted:#53667c;--border:#dbe3ed;--grid:#e9edf3;--axis:#8a9bb0;--soft:#f5f8fc;--set:#087f78;--fill:#d9efeb;--point:#2469c8;--boundary:#bf591d;--scaled:#8551b9;--focus:#336ad6;--inside:#087f78;--outside:#2469c8;--shadow:0 5px 24px #1a355309}
+/* Theme switching is temporarily disabled for classroom use.
+:root[data-theme="dark"]{color-scheme:dark;--bg:#101925;--panel:#172335;--ink:#e4ecf7;--muted:#a9b9cf;--border:#304057;--grid:#26364b;--axis:#7186a3;--soft:#1d2d42;--set:#59cdb7;--fill:#1f4447;--point:#80b3ff;--boundary:#ffae73;--scaled:#c59aff;--focus:#9bbfff;--inside:#59cdb7;--outside:#80b3ff;--shadow:0 5px 24px #00000018}
+*/
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}button,select,input{font:inherit}button,select{color:var(--ink);background:var(--panel);border:1px solid var(--border);border-radius:9px;min-height:42px}button{padding:8px 15px;cursor:pointer;font-weight:600}button:hover{background:var(--soft);border-color:var(--axis)}button:disabled{opacity:.5;cursor:default}select{padding:8px 30px 8px 12px;width:100%}:focus-visible{outline:3px solid var(--focus);outline-offset:4px}[hidden]{display:none!important}.app{max-width:1540px;padding:21px 30px 18px;margin:auto}
+header{display:grid;grid-template-columns:1fr 1.12fr auto;align-items:center;gap:24px;margin-bottom:18px}.eyebrow{color:var(--set);text-transform:uppercase;font-size:12px;letter-spacing:.16em;font-weight:750;margin-bottom:4px}h1{font-size:clamp(27px,2.7vw,38px);letter-spacing:-.035em;line-height:1.15;margin:0;font-weight:720}.subtitle{color:var(--muted);margin:7px 0 0;font-size:16px}.header-actions{display:flex;gap:10px;align-items:center}.theme-control{width:140px}.math{font-family:"Cambria Math",Cambria,Georgia,serif}.definition{padding-left:20px;border-left:1px solid var(--border)}.definition .formula{font-size:clamp(22px,2.2vw,29px);white-space:nowrap}.definition .assumptions{font-size:15px;color:var(--muted);margin-top:7px}.toolbar{display:flex;gap:22px;align-items:center;justify-content:space-between;background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:12px 20px;margin-bottom:16px}.shape-control{display:flex;gap:14px;align-items:center}.shape-control label{font-size:15px;font-weight:650;white-space:nowrap}.shape-control select{width:270px}.check-label{display:flex;align-items:center;gap:9px;cursor:pointer;font-size:16px}.check-label .math{font-size:20px}input[type=checkbox]{width:18px;height:18px;accent-color:var(--scaled);margin:0}
+.plots{display:grid;grid-template-columns:1.12fr 1fr;gap:18px;align-items:stretch}.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;box-shadow:var(--shadow);overflow:hidden;min-width:0}.card-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:15px 20px 0}h2{font-size:18px;font-weight:680;margin:0}.tag{background:var(--soft);border:1px solid var(--border);border-radius:20px;padding:4px 10px;font-size:12px;font-weight:600;color:var(--muted);white-space:nowrap}#membership[data-position=inside]{color:var(--inside);border-color:var(--inside)}#membership[data-position=boundary]{color:var(--boundary);border-color:var(--boundary)}#membership[data-position=outside]{color:var(--outside);border-color:var(--outside)}svg{display:block;width:100%;overflow:hidden}#geometry{height:clamp(290px,39vh,365px);touch-action:pan-y}#plot{height:clamp(180px,24vh,235px)}svg text{font:18px system-ui,sans-serif;fill:var(--muted)}svg .math-label{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:25px}svg .halo{paint-order:stroke;stroke:var(--panel);stroke-width:6px;stroke-linejoin:round}.grid-line{stroke:var(--grid);stroke-width:1}.axis{stroke:var(--axis);stroke-width:1.4}.legend{display:flex;flex-wrap:wrap;gap:8px 22px;padding:0 20px 12px;font-size:18px;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.swatch{width:20px;height:3px;display:inline-block;background:currentColor;border-radius:2px}.swatch.dot{height:9px;width:9px;border-radius:50%}.swatch.dashed{height:0;background:none;border-top:3px dashed currentColor}.coordinates{display:flex;gap:12px 23px;flex-wrap:wrap;border-top:1px solid var(--border);padding:9px 20px;font:18px "Cambria Math",Cambria,Georgia,serif}.coordinates .x{color:var(--point)}.coordinates .p{color:var(--boundary)}.geometry-note{padding:3px 20px 12px;font-size:13px;color:var(--muted);min-height:34px}.geometry-note.limited{color:var(--boundary)}.handle{cursor:grab;touch-action:none}.handle:active{cursor:grabbing}.handle:focus-visible{outline:none;stroke:var(--focus);stroke-width:4}
+.readouts{margin:0 20px;border-top:1px solid var(--border);display:grid;grid-template-columns:1fr 1fr;gap:18px;padding:12px 0}.metric-label{font-size:16px;color:var(--muted);margin-bottom:2px}.metric-number{font-size:36px;line-height:1.15;font-weight:650;font-variant-numeric:tabular-nums}#gaugeValue{color:var(--point)}#rhoValue{color:var(--boundary)}.metric-detail{font-size:13px;color:var(--muted);margin-top:5px}.identity{padding:10px 14px;background:var(--soft);border-radius:9px;margin:0 20px 10px}.identity .math{font-size:22px}.opposite{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0 20px 13px;color:var(--muted);font-size:14px}.opposite .math{font-size:20px;white-space:nowrap}.sliders{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:center;margin-top:16px;background:var(--panel);border:1px solid var(--border);border-radius:13px;padding:13px 20px}.control-label{display:flex;justify-content:space-between;align-items:center;font-size:16px;font-weight:650;margin-bottom:5px;gap:12px}.control-label output{font-size:22px;color:var(--point);font-variant-numeric:tabular-nums}.control-label label{cursor:pointer}input[type=range]{display:block;width:100%;height:24px;margin:0;accent-color:var(--point);cursor:pointer}.range-labels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted)}#boundaryButton{font-size:15px;min-width:155px}.explanation{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:center;margin:15px 4px 0;font-size:15px;color:var(--muted)}.explanation p{margin:0}.homogeneity{font-size:23px;color:var(--ink);white-space:nowrap}.homogeneity small{display:block;text-align:right;color:var(--muted);font:13px system-ui,sans-serif}.key{color:var(--ink);font-weight:650}details{margin:11px 4px 0;color:var(--muted);font-size:13px}summary{cursor:pointer;width:fit-content}.details-body{max-width:1100px;padding:8px 0;line-height:1.7}.details-body p{margin:5px 0}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+@media(max-width:1100px){header{grid-template-columns:1fr auto}.definition{grid-row:2;grid-column:1/-1;padding:10px 16px;background:var(--panel);border:0;border-radius:10px;display:flex;gap:20px;align-items:center;justify-content:space-between}.header-actions{grid-row:1;grid-column:2}.toolbar{gap:12px;padding:12px 16px}.shape-control{gap:10px}.shape-control select{width:215px}.check-label{font-size:14px}.check-label .math{font-size:18px}.plots{grid-template-columns:1.1fr 1fr}.opposite{display:block}.sliders{grid-template-columns:1fr 1fr;gap:14px 24px}#boundaryButton{grid-column:1/-1;justify-self:end}.explanation{grid-template-columns:1fr}.homogeneity small{text-align:left}}
+@media(max-width:730px){.app{padding:17px 12px}header{display:flex;flex-wrap:wrap;align-items:flex-start;gap:14px}.header-actions{order:1}.definition{order:2;width:100%;display:block;padding:14px}.definition .formula{font-size:23px;white-space:normal}.definition .assumptions{margin-top:6px}.subtitle{font-size:14px}.toolbar{flex-direction:column;align-items:stretch;gap:12px}.shape-control{display:block}.shape-control label{display:block;margin-bottom:6px}.shape-control select{width:100%}.check-label{font-size:15px}.plots{grid-template-columns:1fr}#geometry{height:auto;aspect-ratio:740/440}#plot{height:auto;aspect-ratio:600/280}.card-heading{padding:14px 16px 0}h2{font-size:16px}.legend{padding-left:16px;padding-right:16px;font-size:16px;gap:8px 16px}.coordinates{padding-left:16px;font-size:17px}.geometry-note{padding-left:16px}.readouts{margin:0 16px}.metric-number{font-size:32px}.sliders{grid-template-columns:1fr;gap:15px;padding:15px 16px}#boundaryButton{grid-column:auto;justify-self:stretch}.explanation{font-size:15px}.homogeneity{font-size:22px}.opposite{display:flex;flex-wrap:wrap}.identity{margin:0 16px 10px}}
+@media(min-width:731px){#geometry{height:clamp(280px,35vh,325px)}#plot{height:clamp(170px,21vh,205px)}}
+.halfspace-controls{background:var(--panel);border:1px solid var(--border);border-radius:12px;padding:10px 20px;margin:-6px 0 14px;display:grid;grid-template-columns:1.2fr 1fr 1fr;gap:10px 26px}.halfspace-equation{grid-column:1/-1;display:flex;justify-content:space-between;gap:15px;font-size:21px}.halfspace-equation output{font-size:17px;color:var(--set)}.halfspace-controls .control-label{font-size:14px;margin:0}.halfspace-controls .control-label output{font-size:18px;color:var(--set)}.halfspace-controls input{accent-color:var(--set)}
+@media(max-width:730px){.halfspace-controls{grid-template-columns:1fr;gap:10px;padding:12px 16px}.halfspace-equation{display:block;font-size:20px}.halfspace-equation output{display:block;margin-top:4px}}
+@media(min-width:731px){:root[data-shape="halfspace"] #geometry{height:280px}:root[data-shape="halfspace"] #plot{height:170px}:root[data-shape="halfspace"] .card-heading{padding-top:10px}:root[data-shape="halfspace"] .readouts{padding:8px 0}:root[data-shape="halfspace"] .identity{padding:7px 14px;margin-bottom:8px}:root[data-shape="halfspace"] .opposite{padding-bottom:8px}}
+.value-readouts{display:grid;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);gap:18px;margin-top:16px;padding:14px 20px}
+.value-readouts .metric-label{font-size:32px;line-height:1.2;height:44px}
+.value-readouts .metric-number{color:var(--point)}
+.gauge-plot-card{display:flex;flex-direction:column}
+.gauge-plot-card #plot{flex:1;min-height:0}
+@media(max-width:730px){.value-readouts{grid-template-columns:1fr;padding:14px 16px;gap:18px}}
+.point-handle{cursor:grab;touch-action:none}
+.point-handle.dragging{cursor:grabbing}
+.point-handle:focus-visible{outline:none}
+.point-handle:focus-visible #movingPoint{stroke:var(--focus);stroke-width:3.5}
+/* Give the set and its dilation priority; the direction plot is a small reference. */
+.app{max-width:1920px}
+.plots{height:clamp(440px,52vh,600px);grid-template-columns:minmax(0,1fr) clamp(460px,28vw,540px);grid-template-rows:160px minmax(0,1fr);grid-template-areas:"geometry values" "geometry curve"}
+.geometry-card{grid-area:geometry;display:flex;flex-direction:column}
+.plots .geometry-card #geometry{height:auto;flex:1;min-height:0}
+.value-readouts{grid-area:values;grid-template-columns:minmax(0,1fr) max-content;gap:16px;margin:0;padding:18px;align-content:center}
+.gauge-plot-card{grid-area:curve}
+.plots .gauge-plot-card #plot{height:auto;flex:1;min-height:0}
+@media(min-width:1101px){:root[data-shape="halfspace"] .plots{height:clamp(400px,44vh,500px)}}
+@media(max-width:1100px){
+  .plots{height:auto;grid-template-columns:1fr;grid-template-rows:auto;grid-template-areas:"geometry" "values" "curve"}
+  .plots .geometry-card #geometry{flex:none;height:clamp(360px,48vh,520px)}
+  .value-readouts{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);padding:16px 20px;min-height:140px}
+  .plots .gauge-plot-card #plot{flex:none;height:240px}
+}
+@media(max-width:730px){
+  .plots .geometry-card #geometry{height:auto;aspect-ratio:740/440}
+  .value-readouts{grid-template-columns:1fr;padding:14px 16px;gap:18px}
+  .value-readouts .metric-label{font-size:28px;height:40px}
+  .plots .gauge-plot-card #plot{height:auto;aspect-ratio:600/280}
+}
+</style>
+</head>
+<body>
+<main class="app">
+<header>
+  <div>
+    <!-- <div class="eyebrow">Convexity / Interactive lab</div> -->
+    <h1>Gauge function</h1>
+    <!-- <p class="subtitle">The Minkowski functional: a set as a unit ball.</p> -->
+  </div>
+  <div class="definition"><div class="formula math">γ<sub>C</sub>(<b>x</b>) = inf {λ &gt; 0 : <b>x</b> ∈ λ<i>C</i>}</div><div class="assumptions math">Closed convex <i>C</i> ⊆ ℝ², &nbsp; 0 ∈ <i>C</i></div></div>
+  <div class="header-actions">
+    <!-- Theme selection temporarily disabled; the page stays light.
+    <label class="theme-control"><span class="sr-only">Color theme</span><select id="theme"><option value="system">Auto theme</option><option value="light">Light</option><option value="dark">Dark</option></select></label>
+    -->
+    <button id="resetButton" type="button">Reset</button>
+  </div>
+</header>
+<section class="toolbar" aria-label="Choose a convex set">
+  <div class="shape-control"><label for="shape">Convex set C</label><select id="shape"><option value="disk">Unit disk</option><option value="ellipse">Ellipse</option><option value="square">Square</option><option value="triangle">Triangle</option><option value="asymmetric">Asymmetric polygon</option><option value="halfspace">Halfspace</option><option value="custom">Custom polygon</option></select></div>
+  <label class="check-label" for="showScaled"><input id="showScaled" type="checkbox" checked><span>Show scaled set <span class="math">γ<sub>C</sub>(<b>x</b>) C</span></span></label>
+</section>
+<section id="halfspaceControls" class="halfspace-controls" aria-label="Halfspace parameters" hidden>
+  <div class="halfspace-equation math"><span>C = {<b>x</b> : ⟨<b>a</b>, <b>x</b>⟩ ≤ δ}</span><output id="normalValue"></output></div>
+  <div><div class="control-label"><label for="halfspaceAngle">Direction of a</label><output id="halfspaceAngleValue" for="halfspaceAngle"></output></div><input id="halfspaceAngle" type="range" min="0" max="360" step="1" value="0" aria-label="Normal vector angle in radians"></div>
+  <div><div class="control-label"><label for="halfspaceNorm">Length ‖a‖₂</label><output id="halfspaceNormValue" for="halfspaceNorm"></output></div><input id="halfspaceNorm" type="range" min="0.25" max="2" step="0.05" value="1" aria-label="Normal vector length"></div>
+  <div><div class="control-label"><label for="halfspaceDelta">Offset δ ≥ 0</label><output id="halfspaceDeltaValue" for="halfspaceDelta"></output></div><input id="halfspaceDelta" type="range" min="0" max="3" step="0.05" value="1" aria-label="Halfspace offset delta"></div>
+</section>
+<section class="plots" aria-label="Linked gauge visualizations">
+  <article class="card geometry-card">
+    <div class="card-heading"><!-- <h2>Radial geometry</h2> --><!-- <span id="membership" class="tag" style="margin-left:auto">Outside C</span> --></div>
+    <svg id="geometry" viewBox="0 0 740 440" role="img" aria-labelledby="geometryTitle geometryDescription">
+      <title id="geometryTitle">The set, point x, and scaled set</title><desc id="geometryDescription"></desc>
+      <defs><clipPath id="planeClip"><rect x="35" y="18" width="670" height="394" rx="5"/></clipPath><marker id="rayArrow" markerWidth="9" markerHeight="7" refX="8" refY="3.5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,3.5 L0,7 Z" fill="var(--axis)"/></marker><marker id="normalArrow" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L10,4 L0,8 Z" fill="var(--set)"/></marker></defs>
+      <g id="gridLayer"></g><g id="setLayer" clip-path="url(#planeClip)"></g><g id="scaledLayer" clip-path="url(#planeClip)"></g><g id="rayLayer" clip-path="url(#planeClip)"></g><g id="handleLayer"></g><g id="pointLayer" pointer-events="none"></g>
+      <g id="pointHandle" class="point-handle" tabindex="0" role="button" aria-label="Point x; drag or use arrow keys to move.">
+        <title>Drag x to change its direction and distance</title>
+        <circle id="pointHitArea" r="20" fill="transparent" pointer-events="all"/>
+        <circle id="movingPoint" r="8" fill="var(--point)" stroke="var(--panel)" stroke-width="1.8"/>
+      </g>
+      <g id="labelLayer" pointer-events="none"></g>
+    </svg>
+    <div class="legend"><span><i class="swatch" style="color:var(--set)"></i>Original C</span><span><i class="swatch dot" style="color:var(--point)"></i>Point x<!-- · drag to move --></span>
+      <!-- Boundary point p is temporarily hidden.
+      <span><i class="swatch dot" style="color:var(--boundary)"></i>Boundary p</span>
+      -->
+      <span><i class="swatch dashed" style="color:var(--scaled)"></i>Scaled C</span></div>
+    <!-- <span id="pCoordinates" class="p"></span> -->
+    <div id="geometryNote" class="geometry-note"></div>
+  </article>
+  <section class="card value-readouts" aria-label="Point and gauge value">
+    <div><div class="metric-label math">x</div><div id="xCoordinates" class="metric-number"></div></div>
+    <div><div class="metric-label math">γ<sub>C</sub>(x)</div><div id="gaugeValue" class="metric-number"></div><div class="metric-detail">Infimum of scales</div></div>
+    <!-- Radial-function readout temporarily hidden for classroom use.
+    <div><div class="metric-label math">ρ<sub>C</sub>(θ)</div><div id="rhoValue" class="metric-number"></div><div id="rhoDetail" class="metric-detail">Radial boundary distance</div></div>
+    -->
+  </section>
+  <article class="card gauge-plot-card">
+    <div class="card-heading"><h2>Gauge vs. direction</h2><!-- <span class="tag">Unit directions · r = 1</span> --></div>
+    <svg id="plot" viewBox="0 0 600 280" role="img" aria-labelledby="plotTitle plotDescription"><title id="plotTitle">Unit-direction gauge as a function of angle</title><desc id="plotDescription">This curve fixes r at 1. The selected angle is marked; changing r does not change this curve.</desc></svg>
+    <!-- Radial-function identity and numerical calculation temporarily hidden.
+    <div class="identity"><div id="radialIdentity" class="math">γ<sub>C</sub>(r<b>u</b><sub>θ</sub>) = r / ρ<sub>C</sub>(θ)</div><div id="radialCalculation" class="metric-detail"></div></div>
+    -->
+    <!-- Opposite-direction comparison temporarily hidden.
+    <div class="opposite"><span>Opposite direction, same distance</span><span class="math">γ<sub>C</sub>(−x) = <span id="oppositeValue"></span></span></div>
+    -->
+  </article>
+</section>
+<section class="sliders" aria-label="Move the point">
+  <div><div class="control-label"><label for="theta">Direction θ</label><output id="thetaValue" for="theta"></output></div><input id="theta" type="range" min="0" max="360" step="any" value="35" aria-label="Direction angle in radians"><div class="range-labels"><span>0</span><span>π/2</span><span>π</span><span>3π/2</span><span>2π</span></div></div>
+  <div><div class="control-label"><label for="radius">Distance r = ‖x‖₂</label><output id="radiusValue" for="radius"></output></div><input id="radius" type="range" min="0" max="7" step="any" value="1.5" aria-label="Distance r from the origin"><div class="range-labels"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span></div></div>
+  <!-- <button id="boundaryButton" type="button">Place x on ∂C</button> -->
+</section>
+<!-- Norm comparison and positive-homogeneity footer temporarily hidden.
+<div class="explanation"><p><span class="key">Gauges generalize norms.</span> For bounded C with 0 ∈ int(C) and C = −C, the gauge is a norm. Asymmetric C can have γ<sub>C</sub>(x) ≠ γ<sub>C</sub>(−x); unbounded C can have γ<sub>C</sub>(x) = 0 for x ≠ 0. <span id="zeroNote"></span></p><div class="homogeneity math">γ<sub>C</sub>(α<b>x</b>) = α γ<sub>C</sub>(<b>x</b>), &nbsp; α &gt; 0<small id="homogeneityCheck"></small></div></div>
+-->
+<!-- Instructor details retained in source, hidden during the lecture.
+<details><summary>How it works &amp; geometry checks</summary><div class="details-body">
+  <p>u<sub>θ</sub> = (cos θ, sin θ), x = r u<sub>θ</sub>. The radial function is ρ<sub>C</sub>(θ) = sup {s ≥ 0 : s u<sub>θ</sub> ∈ C}. A positive finite radial length gives p = ρ<sub>C</sub>(θ) u<sub>θ</sub>; an unbounded ray has ρ = +∞. A halfspace with δ = 0 can have ρ = 0 and gauge +∞ in outward directions. The origin always has gauge 0 and is handled without dividing 0 by 0.</p>
+  <p>The disk uses ρ = 1. The ellipse x₁²/a² + x₂²/b² ≤ 1 uses ρ = 1/√(cos²θ/a² + sin²θ/b²), with a = 1.8 and b = 1.05. Polygons use exact edge inequalities nᵢ·z ≤ bᵢ: γ<sub>C</sub>(z) = maxᵢ nᵢ·z/bᵢ and ρ<sub>C</sub>(θ) = 1/γ<sub>C</sub>(u<sub>θ</sub>). No sampled boundary is used for the intersection.</p>
+  <p>Custom points are replaced by their convex hull. Moves that would put the origin too close to the boundary are limited, keeping a disk of radius 0.18 inside C. The small dashed circle in edit mode marks this protected region. Interior handles remain draggable; use arrow keys for fine adjustments (Shift for larger steps).</p>
+  <p>When 0 &lt; γ<sub>C</sub>(x) &lt; +∞, p = x/γ<sub>C</sub>(x) and x lies on the boundary of γ<sub>C</sub>(x) C. When γ<sub>C</sub>(x) = 0, the actual scaled set is 0C = {0}. For nonzero x with zero gauge, every positive scale works, but x is not in 0C. When γ<sub>C</sub>(x) = +∞, no finite dilation contains x; no scaled set is drawn. For C = {x : ⟨a,x⟩ ≤ δ}, δ &gt; 0 gives γ<sub>C</sub>(x) = max{0, ⟨a,x⟩/δ}. At δ = 0 the gauge is 0 on C and +∞ outside. The unbounded fill is clipped to the view; only the actual boundary is stroked. The axes have equal scales.</p>
+  <p id="testStatus" role="status"></p>
+</div></details>
+-->
+<div class="sr-only" id="announce" aria-live="polite"></div><noscript>Enable JavaScript to use this offline demo. It has no external dependencies.</noscript>
+</main>
+<script>
+'use strict';
+(() => {
+  const $=id=>document.getElementById(id), NS='http://www.w3.org/2000/svg';
+  const MIN_MARGIN=.18, MAX_RADIUS=Number($("radius").max);
+  const initialPoints=[[-1.55,-.8],[-.6,-1.5],[1.15,-1.15],[1.8,.4],[.6,1.5],[-1.3,1.15]];
+  const shapes={
+    disk:{kind:'disk',name:'Unit disk'},
+    ellipse:{kind:'ellipse',name:'Ellipse',a:1.8,b:1.05},
+    square:{kind:'polygon',name:'Square',vertices:[[-1,-1],[1,-1],[1,1],[-1,1]]},
+    triangle:{kind:'polygon',name:'Triangle',vertices:[[-1.6,-1],[1.65,-1],[.2,1.65]]},
+    asymmetric:{kind:'polygon',name:'Asymmetric polygon',vertices:[[-.95,-.55],[-.5,-1.25],[1.35,-.95],[1.85,.35],[.8,1.5],[-.75,1.05]]},
+    halfspace:{kind:'halfspace',name:'Halfspace',a:[1,0],delta:1}
+  };
+  const state={shape:'disk',theta:35,r:1.5,showScaled:true,theme:'light',points:initialPoints.map(p=>p.slice()),moveLimited:false,halfspaceAngle:0,halfspaceNorm:1,halfspaceDelta:1};
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1];
+  const cross=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const unit=t=>{
+    const angle=((t%360)+360)%360;
+    if(angle%90===0)return [[1,0],[0,1],[-1,0],[0,-1]][angle/90].slice();
+    return [Math.cos(t*Math.PI/180),Math.sin(t*Math.PI/180)];
+  };
+  const close=(a,b,tol=1e-9)=>a===b||(Number.isFinite(a)&&Number.isFinite(b)&&Math.abs(a-b)<=tol*Math.max(1,Math.abs(a),Math.abs(b)));
+  const clamp=(n,lo,hi)=>Math.max(lo,Math.min(hi,n));
+  const fmt=(n,d=3)=>{
+    if(n===Infinity)return '+∞';if(n===-Infinity)return '−∞';
+    const magnitude=Math.abs(n);
+    if(magnitude>=10000||(magnitude>0&&magnitude<.5*10**(-d)))return n.toExponential(2).replace(/-/g,'−');
+    return n.toFixed(d).replace('-','−');
+  };
+  const coords=p=>`(${fmt(p[0])}, ${fmt(p[1])})`;
+  // Keep the geometry's angle convention; present every angle in radians.
+  function formatAnglePi(angle){
+    const coefficient=angle/180;
+    for(const denominator of [1,2,3,4,6,8,12]){
+      const numerator=Math.round(coefficient*denominator);
+      if(angle===180*numerator/denominator){
+        if(numerator===0)return '0';
+        const multiple=numerator===1?'π':`${numerator}π`;
+        return denominator===1?multiple:`${multiple}/${denominator}`;
+      }
+    }
+    let rounded=Number(coefficient.toFixed(3));
+    if([0,.5,1,1.5,2].includes(rounded))rounded=Number(coefficient.toPrecision(8));
+    return `≈ ${rounded}π`;
+  }
+  function hull(points){
+    const pts=points.filter(p=>p.every(Number.isFinite)).map(p=>p.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]).filter((p,i,arr)=>i===0||p[0]!==arr[i-1][0]||p[1]!==arr[i-1][1]);
+    if(pts.length<=2)return pts;
+    const lower=[],upper=[];
+    for(const p of pts){while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),p)<=0)lower.pop();lower.push(p);}
+    for(let i=pts.length-1;i>=0;i--){const p=pts[i];while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),p)<=0)upper.pop();upper.push(p);}
+    lower.pop();upper.pop();return lower.concat(upper);
+  }
+  function planes(vertices){return vertices.map((p,i)=>{const q=vertices[(i+1)%vertices.length],n=[q[1]-p[1],p[0]-q[0]];return {n,b:dot(n,p)};});}
+  function originMargin(vertices){
+    if(vertices.length<3)return 0;
+    return Math.min(...planes(vertices).map(({n,b})=>Math.hypot(...n)>0?b/Math.hypot(...n):-Infinity));
+  }
+  function validHull(vertices){return vertices.length>=3&&originMargin(vertices)>=MIN_MARGIN;}
+  // Round only cancellation at the floating-point dot-product error scale.
+  // This preserves genuinely small positive projections near a tangent ray.
+  function halfspaceProjection(shape,x){
+    if(!Array.isArray(shape.a)||shape.a.length!==2||!shape.a.every(Number.isFinite)||Math.hypot(...shape.a)===0||!Number.isFinite(shape.delta)||shape.delta<0)throw new Error('Halfspace requires a nonzero finite normal and delta >= 0.');
+    const first=shape.a[0]*x[0],second=shape.a[1]*x[1],projection=first+second;
+    const roundoff=8*Number.EPSILON*(Math.abs(first)+Math.abs(second));
+    return Math.abs(projection)<=roundoff?0:projection;
+  }
+  // Public pure geometry: polygon vertices must be a CCW hull containing 0 inside.
+  function gauge(shape,x){
+    if(x[0]===0&&x[1]===0)return 0;
+    if(shape.kind==='disk')return Math.hypot(...x);
+    if(shape.kind==='ellipse')return Math.hypot(x[0]/shape.a,x[1]/shape.b);
+    if(shape.kind==='halfspace'){
+      const projection=halfspaceProjection(shape,x);
+      return projection<=0?0:shape.delta===0?Infinity:projection/shape.delta;
+    }
+    const constraints=planes(shape.vertices);
+    if(shape.vertices.length<3||constraints.some(p=>p.b<=0))throw new Error('Polygon must contain 0 strictly in its interior.');
+    return Math.max(...constraints.map(({n,b})=>dot(n,x)/b));
+  }
+  function radial(shape,theta){return 1/gauge(shape,unit(theta));}
+  function currentShape(){
+    if(state.shape==='custom')return {kind:'polygon',name:'Custom polygon',vertices:hull(state.points)};
+    if(state.shape==='halfspace')return {kind:'halfspace',name:'Halfspace',a:unit(state.halfspaceAngle).map(v=>v*state.halfspaceNorm),delta:state.halfspaceDelta};
+    return shapes[state.shape];
+  }
+  function resultFor(shape,theta,r){
+    const u=unit(theta),rho=radial(shape,theta),x=u.map(v=>v*r),p=Number.isFinite(rho)&&rho>0?u.map(v=>v*rho):null;
+    return {u,x,p,rho,gamma:gauge(shape,x),unitGauge:gauge(shape,u),oppositeGauge:gauge(shape,x.map(v=>-v))};
+  }
+  // Keep the last valid position when a proposed drag violates the protected disk.
+  // Bisection approaches the constraint smoothly; every accepted candidate is tested.
+  function movePoint(points,index,proposed){
+    if(!Number.isInteger(index)||index<0||index>=points.length||!proposed.every(Number.isFinite))throw new Error('Invalid point move.');
+    const candidate=points.map(p=>p.slice()),target=[clamp(proposed[0],-2.7,2.7),clamp(proposed[1],-2.3,2.3)];
+    candidate[index]=target;
+    if(validHull(hull(candidate)))return {points:candidate,limited:false};
+    let lo=0,hi=1,best=points.map(p=>p.slice());
+    for(let k=0;k<40;k++){
+      const t=(lo+hi)/2;
+      candidate[index]=points[index].map((v,j)=>v+t*(target[j]-v));
+      if(validHull(hull(candidate))){lo=t;best=candidate.map(p=>p.slice());}else hi=t;
+    }
+    return {points:best,limited:true};
+  }
+  function node(tag,attrs={},text){const el=document.createElementNS(NS,tag);for(const[k,v]of Object.entries(attrs))el.setAttribute(k,v);if(text!==undefined)el.textContent=text;return el;}
+  function add(parent,tag,attrs,text){const el=node(tag,attrs,text);parent.appendChild(el);return el;}
+  const camera={cx:370,cy:215,scale:82};
+  const screen=p=>[camera.cx+camera.scale*p[0],camera.cy-camera.scale*p[1]];
+  function line(parent,a,b,attrs={}){const p=screen(a),q=screen(b);return add(parent,'line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs});}
+  function circle(parent,p,r,attrs={}){const q=screen(p);return add(parent,'circle',{cx:q[0],cy:q[1],r,...attrs});}
+  function label(parent,p,text,attrs={}){const q=screen(p);return add(parent,'text',{x:q[0],y:q[1],...attrs},text);}
+  function polygonPath(vertices,factor=1){return vertices.map((p,i)=>`${i?'L':'M'}${screen(p.map(v=>v*factor)).join(',')}`).join(' ')+' Z';}
+  function shapeExtent(shape){if(shape.kind==='disk')return [1,1];if(shape.kind==='ellipse')return [shape.a,shape.b];return [Math.max(...shape.vertices.map(p=>Math.abs(p[0]))),Math.max(...shape.vertices.map(p=>Math.abs(p[1])))];}
+  let dragIndex=null,dragPointer=null,pointDrag=null,pendingFrame=0,curveCache=null;
+  function fitView(shape,result){
+    if(dragIndex!==null||pointDrag!==null)return;
+    // Keep a finite, fixed window for the unbounded halfspace, including the full distance slider range.
+    if(shape.kind==='halfspace'){
+      const norm=Math.hypot(...shape.a),boundary=shape.a.map(v=>v*shape.delta/(norm*norm));
+      camera.scale=Math.min(54,310/(1.15*Math.max(MAX_RADIUS,Math.abs(boundary[0]))),180/(1.15*Math.max(MAX_RADIUS,Math.abs(boundary[1]))));return;
+    }
+    const ext=shapeExtent(shape),factor=state.showScaled?Math.max(1,result.gamma):1;
+    const minimum=state.shape==='custom'?3:2.05;
+    const maxX=Math.max(minimum,ext[0]*factor,Math.abs(result.x[0])),maxY=Math.max(minimum,ext[1]*factor,Math.abs(result.x[1]));
+    camera.scale=Math.min(310/(maxX*1.13),180/(maxY*1.13));
+  }
+  function niceStep(range,target=5){const rough=range/target,p=10**Math.floor(Math.log10(rough)),q=rough/p;return (q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*p;}
+  function decimals(step){let d=0;while(d<8&&Math.abs(step*10**d-Math.round(step*10**d))>1e-8)d++;return d;}
+  function drawGrid(){
+    const g=$('gridLayer');g.replaceChildren();
+    const lx=320/camera.scale,ly=185/camera.scale,tick=niceStep(2*ly,6),d=decimals(tick);
+    for(let i=Math.ceil(-lx/tick);i<=Math.floor(lx/tick);i++)if(i!==0){const v=i*tick;line(g,[v,-ly],[v,ly],{class:'grid-line'});label(g,[v,-18/camera.scale],fmt(v,d),{'text-anchor':'middle'});}
+    for(let i=Math.ceil(-ly/tick);i<=Math.floor(ly/tick);i++)if(i!==0){const v=i*tick;line(g,[-lx,v],[lx,v],{class:'grid-line'});label(g,[-10/camera.scale,v-6/camera.scale],fmt(v,d),{'text-anchor':'end'});}
+    line(g,[-lx,0],[lx,0],{class:'axis','marker-end':'url(#rayArrow)'});line(g,[0,-ly],[0,ly],{class:'axis','marker-end':'url(#rayArrow)'});
+    label(g,[lx+9/camera.scale,14/camera.scale],'x₁',{class:'math-label','text-anchor':'middle'});label(g,[12/camera.scale,ly],'x₂',{class:'math-label'});
+  }
+  function drawSet(parent,shape,factor,attrs){
+    if(shape.kind==='halfspace'){
+      const group=add(parent,'g',{'data-kind':'halfspace',...attrs}),offset=factor*shape.delta;
+      const corners=[[35,18],[705,18],[705,412],[35,412]].map(([x,y])=>[(x-camera.cx)/camera.scale,(camera.cy-y)/camera.scale]);
+      const clipped=[],contacts=[];
+      for(let i=0;i<4;i++){
+        const p=corners[i],q=corners[(i+1)%4],dp=dot(shape.a,p)-offset,dq=dot(shape.a,q)-offset;
+        if(dp<=0)clipped.push(p);
+        if(dp===0)contacts.push(p);
+        if((dp<0&&dq>0)||(dp>0&&dq<0)){
+          const t=dp/(dp-dq),crossing=p.map((v,j)=>v+t*(q[j]-v));clipped.push(crossing);contacts.push(crossing);
+        }
+      }
+      // Only the true boundary is stroked; viewport edges are fill-only.
+      if(clipped.length>=3)add(group,'path',{id:attrs.id==='scaledOutline'?'scaledHalfspaceFill':'halfspaceFill',d:polygonPath(clipped),stroke:'none'});
+      if(contacts.length>=2){
+        let ends=[contacts[0],contacts[1]],maxDistance=-1;
+        for(const p of contacts)for(const q of contacts){const distance=Math.hypot(p[0]-q[0],p[1]-q[1]);if(distance>maxDistance){maxDistance=distance;ends=[p,q];}}
+        line(group,...ends,{id:attrs.id==='scaledOutline'?'scaledHalfspaceBoundary':'halfspaceBoundary',fill:'none'});
+      }
+      return group;
+    }
+    if(shape.kind==='polygon')return add(parent,'path',{d:polygonPath(shape.vertices,factor),...attrs});
+    return add(parent,'ellipse',{cx:camera.cx,cy:camera.cy,rx:camera.scale*factor*(shape.a||1),ry:camera.scale*factor*(shape.b||1),...attrs});
+  }
+  function makeHandles(){
+    const layer=$('handleLayer');layer.replaceChildren();if(state.shape!=='custom')return;
+    state.points.forEach((p,i)=>{
+      const el=circle(layer,p,8,{class:'handle','data-handle':i,fill:'var(--panel)',stroke:'var(--set)','stroke-width':2.5,tabindex:0,role:'button','aria-label':`Control point ${i+1}; drag or use arrow keys.`});
+      el.addEventListener('pointerdown',event=>{if(event.button!==0||pointDrag!==null||dragIndex!==null)return;event.preventDefault();dragIndex=i;dragPointer=event.pointerId;state.moveLimited=false;el.setPointerCapture(event.pointerId);el.focus({preventScroll:true});});
+      el.addEventListener('pointermove',event=>{
+        if(dragIndex!==i||dragPointer!==event.pointerId)return;event.preventDefault();
+        const p=new DOMPoint(event.clientX,event.clientY).matrixTransform($('geometry').getScreenCTM().inverse());
+        const moved=movePoint(state.points,i,[(p.x-camera.cx)/camera.scale,(camera.cy-p.y)/camera.scale]);state.points=moved.points;state.moveLimited=moved.limited;curveCache=null;scheduleRender();
+      });
+      const stop=()=>{if(dragIndex===i){dragIndex=null;dragPointer=null;render();announce();}};
+      el.addEventListener('pointerup',stop);el.addEventListener('pointercancel',stop);el.addEventListener('lostpointercapture',stop);
+      el.addEventListener('keydown',event=>{
+        const delta={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];if(!delta)return;event.preventDefault();
+        const step=event.shiftKey?.25:.05,moved=movePoint(state.points,i,state.points[i].map((v,j)=>v+step*delta[j]));state.points=moved.points;state.moveLimited=moved.limited;curveCache=null;render();announce();
+      });
+    });
+  }
+  function renderGeometry(shape,q){
+    fitView(shape,q);drawGrid();
+    // The halfspace covers most of the view, so keep axes and tick labels above its fill.
+    $('geometry').insertBefore($('gridLayer'),$(shape.kind==='halfspace'?'rayLayer':'setLayer'));
+    for(const id of ['setLayer','scaledLayer','rayLayer','pointLayer','labelLayer'])$(id).replaceChildren();
+    drawSet($('setLayer'),shape,1,{fill:'var(--fill)',stroke:'var(--set)','stroke-width':2.5});
+    if(state.shape==='custom')circle($('setLayer'),[0,0],MIN_MARGIN*camera.scale,{fill:'none',stroke:'var(--axis)','stroke-width':1.3,'stroke-dasharray':'3 4'});
+    if(state.showScaled){
+      if(q.gamma===0)circle($('scaledLayer'),[0,0],10,{id:'zeroScaledPoint',fill:'none',stroke:'var(--scaled)','stroke-width':3,'stroke-dasharray':'3 2'});
+      else if(Number.isFinite(q.gamma))drawSet($('scaledLayer'),shape,q.gamma,{id:'scaledOutline',fill:'var(--scaled)','fill-opacity':.14,stroke:'var(--scaled)','stroke-width':2.8,'stroke-dasharray':'9 6','data-factor':q.gamma});
+    }
+    const lx=315/camera.scale,ly=180/camera.scale,rayLength=Math.min(Math.abs(q.u[0])>1e-14?lx/Math.abs(q.u[0]):Infinity,Math.abs(q.u[1])>1e-14?ly/Math.abs(q.u[1]):Infinity);
+    line($('rayLayer'),[0,0],q.u.map(v=>v*rayLength),{id:'ray',stroke:'var(--axis)','stroke-width':1.8,'stroke-dasharray':'5 5','marker-end':'url(#rayArrow)'});
+    // Boundary point p and its radial segment are temporarily hidden.
+    // line($('rayLayer'),[0,0],q.p,{stroke:'var(--boundary)','stroke-width':3,opacity:.55});
+    const cDirection=shape.kind==='halfspace'?unit(state.halfspaceAngle+135):unit(145),cRadius=shape.kind==='halfspace'?1.6:.65*radial(shape,145);
+    // If auto-fit makes C very small, its legend identifies it without crowded text.
+    if(cRadius*camera.scale>25)label($('labelLayer'),cDirection.map(v=>v*cRadius),'C',{class:'math-label',style:'fill:var(--set)','font-style':'italic'});
+    if(shape.kind==='halfspace'){
+      line($('rayLayer'),[0,0],shape.a,{id:'halfspaceNormal',stroke:'var(--set)','stroke-width':2.5,'marker-end':'url(#normalArrow)'});
+      const endpoint=screen(shape.a),n=unit(state.halfspaceAngle);
+      add($('labelLayer'),'text',{x:endpoint[0]-n[1]*23,y:endpoint[1]-n[0]*23,class:'math-label halo','text-anchor':'middle',style:'fill:var(--set)'},'a');
+    }
+    if(state.shape==='custom')state.points.forEach((p,i)=>{
+      const handle=$('handleLayer').querySelector(`[data-handle="${i}"]`),s=screen(p),boundary=shape.vertices.some(v=>v[0]===p[0]&&v[1]===p[1]);
+      handle.setAttribute('cx',s[0]);handle.setAttribute('cy',s[1]);handle.setAttribute('stroke-dasharray',boundary?'':'3 3');handle.setAttribute('aria-label',`Control point ${i+1} at ${coords(p)}. Use arrow keys to move.`);
+    });
+    // const same=state.r>0&&Math.abs(q.gamma-1)<=1e-9;
+    // circle($('pointLayer'),q.p,same?10:7,{id:'boundaryPoint',fill:same?'var(--panel)':'var(--boundary)',stroke:'var(--boundary)','stroke-width':same?3:2});
+    // Keep the interactive nodes mounted so pointer capture survives every render.
+    const pointScreen=screen(q.x);
+    for(const id of ['movingPoint','pointHitArea']){ $(id).setAttribute('cx',pointScreen[0]);$(id).setAttribute('cy',pointScreen[1]); }
+    $('pointHandle').setAttribute('aria-label',`Point x at ${coords(q.x)}. Drag or use arrow keys to move; distance is limited to ${MAX_RADIUS}.`);
+    if(state.r!==0)circle($('pointLayer'),[0,0],3,{fill:'var(--ink)'});
+    const sx=screen(q.x),perp=[-q.u[1],-q.u[0]];
+    // const sp=screen(q.p);
+    // if(same)add($('labelLayer'),'text',{x:sp[0]+perp[0]*24,y:sp[1]+perp[1]*24,class:'math-label halo','text-anchor':'middle',style:'fill:var(--point)'},'x = p');
+    // else{
+    //   add($('labelLayer'),'text',{x:sp[0]+perp[0]*23,y:sp[1]+perp[1]*23,class:'math-label halo','text-anchor':'middle',style:'fill:var(--boundary)'},'p');
+    add($('labelLayer'),'text',{x:sx[0]-perp[0]*23,y:sx[1]-perp[1]*23,class:'math-label halo','text-anchor':'middle',style:'fill:var(--point)'},state.r===0?'x = 0':'x');
+    // }
+    if(state.r!==0)label($('labelLayer'),[-10/camera.scale,-21/camera.scale],'0',{class:'halo','text-anchor':'end'});
+    // The u_theta label is temporarily hidden; the direction ray is retained.
+    // const rayLabel=screen(q.u.map(v=>v*rayLength*.88));
+    // const directionLabel=add($('labelLayer'),'text',{x:rayLabel[0]+perp[0]*19,y:rayLabel[1]+perp[1]*19,class:'math-label halo','text-anchor':'middle'},'u');
+    // add(directionLabel,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'θ');
+    if(state.showScaled){const text=add($('labelLayer'),'text',{x:52,y:39,class:'math-label halo',style:'fill:var(--scaled)'},!Number.isFinite(q.gamma)?'No finite λ':q.gamma===0?'0C = {0}':'γ');if(q.gamma>0&&Number.isFinite(q.gamma)){add(text,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'C');add(text,'tspan',{},'(x) C');}}
+    $('geometry').setAttribute('role','group');
+    $('geometryDescription').textContent=`Angle ${formatAnglePi(state.theta)} radians, distance ${fmt(state.r)}, gauge ${fmt(q.gamma)}. ${!Number.isFinite(q.gamma)?'No positive finite scale contains x.':!state.showScaled?'The scaled set is hidden.':q.gamma===0?(state.r===0?'The scaled set is the singleton origin.':'The scaled set is the singleton origin and does not contain x; every positive scale contains x.'):'The point x lies on the boundary of the scaled set.'}`;
+  }
+  function curveData(shape){
+    if(curveCache)return curveCache;
+    const angles=Array.from({length:721},(_,i)=>i/2);
+    if(shape.kind==='polygon')angles.push(...shape.vertices.map(p=>(Math.atan2(p[1],p[0])*180/Math.PI+360)%360));
+    angles.sort((a,b)=>a-b);curveCache=angles.map(theta=>[theta,gauge(shape,unit(theta))]);return curveCache;
+  }
+  function maxUnitGauge(shape){if(shape.kind==='disk')return 1;if(shape.kind==='ellipse')return 1/Math.min(shape.a,shape.b);if(shape.kind==='halfspace')return shape.delta===0?Infinity:Math.hypot(...shape.a)/shape.delta;return 1/originMargin(shape.vertices);}
+  function renderCurve(shape,q){
+    const plot=$('plot');while(plot.children.length>2)plot.lastElementChild.remove();
+    if(shape.kind==='halfspace'&&shape.delta===0){renderInfiniteCurve(plot,shape,q);return;}
+    const max=maxUnitGauge(shape)*1.18,box={x:62,y:33,w:508,h:198},sx=t=>box.x+t/360*box.w,sy=v=>box.y+box.h-v/max*box.h;
+    const tick=niceStep(max,4),d=decimals(tick);
+    for(let v=0;v<=max+1e-9;v+=tick){add(plot,'line',{x1:box.x,y1:sy(v),x2:box.x+box.w,y2:sy(v),class:v===0?'axis':'grid-line'});add(plot,'text',{x:box.x-11,y:sy(v)+6,'text-anchor':'end'},fmt(v,d));}
+    for(const t of [0,90,180,270,360]){add(plot,'line',{x1:sx(t),y1:box.y,x2:sx(t),y2:box.y+box.h,class:'grid-line'});add(plot,'text',{x:sx(t),y:box.y+box.h+28,'text-anchor':'middle'},formatAnglePi(t));}
+    const title=add(plot,'text',{x:box.x,y:23,class:'math-label',style:'fill:var(--set)'},'γ');add(title,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'C');add(title,'tspan',{},'(u');add(title,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'θ');add(title,'tspan',{},')');
+    add(plot,'path',{id:'gaugeCurve',d:curveData(shape).map(([t,g],i)=>`${i?'L':'M'}${sx(t).toFixed(3)},${sy(g).toFixed(3)}`).join(' '),fill:'none',stroke:'var(--set)','stroke-width':3,'stroke-linejoin':'round'});
+    const mx=sx(state.theta),my=sy(q.unitGauge);add(plot,'line',{x1:mx,y1:box.y,x2:mx,y2:box.y+box.h,stroke:'var(--point)','stroke-width':1.5,'stroke-dasharray':'4 5',opacity:.65});
+    add(plot,'circle',{id:'curveMarker',cx:mx,cy:my,r:6,fill:'var(--point)',stroke:'var(--panel)','stroke-width':2});
+    add(plot,'text',{x:clamp(mx,box.x+7,box.x+box.w-7),y:Math.max(box.y+19,my-14),class:'halo','text-anchor':state.theta>285?'end':state.theta<60?'start':'middle',style:'fill:var(--point)'},fmt(q.unitGauge));
+  }
+  function renderInfiniteCurve(plot,shape,q){
+    const box={x:62,y:33,w:508,h:198},sx=t=>box.x+t/360*box.w,zeroY=box.y+box.h,infiniteY=box.y+29;
+    for(const t of [0,90,180,270,360]){add(plot,'line',{x1:sx(t),y1:box.y,x2:sx(t),y2:zeroY,class:'grid-line'});add(plot,'text',{x:sx(t),y:zeroY+28,'text-anchor':'middle'},formatAnglePi(t));}
+    add(plot,'line',{x1:box.x,y1:zeroY,x2:box.x+box.w,y2:zeroY,class:'axis'});
+    add(plot,'text',{x:box.x-11,y:zeroY+6,'text-anchor':'end'},'0');
+    add(plot,'text',{x:box.x-11,y:infiniteY+6,'text-anchor':'end'},'+∞');
+    const title=add(plot,'text',{x:box.x,y:23,class:'math-label',style:'fill:var(--set)'},'γ');add(title,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'C');add(title,'tspan',{},'(u');add(title,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'θ');add(title,'tspan',{},')');
+    const phi=Math.atan2(shape.a[1],shape.a[0])*180/Math.PI;
+    const tangents=[(phi+450)%360,(phi+630)%360];
+    const cuts=[...new Set([0,360,...tangents])].sort((a,b)=>a-b),regions=add(plot,'g',{id:'infiniteRegions'});
+    for(let i=0;i<cuts.length-1;i++){
+      const lo=cuts[i],hi=cuts[i+1];
+      if(halfspaceProjection(shape,unit((lo+hi)/2))>0){
+        add(regions,'rect',{x:sx(lo),y:infiniteY-17,width:sx(hi)-sx(lo),height:34,fill:'var(--boundary)','fill-opacity':.1});
+        if(hi-lo>18)add(regions,'text',{x:sx((lo+hi)/2),y:infiniteY+6,'text-anchor':'middle',style:'fill:var(--boundary)'},'+∞');
+      }else add(plot,'line',{x1:sx(lo),y1:zeroY,x2:sx(hi),y2:zeroY,stroke:'var(--set)','stroke-width':3});
+    }
+    for(const t of tangents.flatMap(t=>t===0?[0,360]:[t])){
+      add(plot,'circle',{cx:sx(t),cy:zeroY,r:4,fill:'var(--set)'});
+      add(plot,'circle',{cx:sx(t),cy:infiniteY,r:4,fill:'var(--panel)',stroke:'var(--boundary)','stroke-width':1.5});
+    }
+    const mx=sx(state.theta),my=Number.isFinite(q.unitGauge)?zeroY:infiniteY;
+    add(plot,'line',{x1:mx,y1:box.y,x2:mx,y2:zeroY,stroke:'var(--point)','stroke-width':1.5,'stroke-dasharray':'4 5',opacity:.65});
+    add(plot,'circle',{id:'curveMarker',cx:mx,cy:my,r:6,fill:'var(--point)',stroke:'var(--panel)','stroke-width':2});
+    add(plot,'text',{x:clamp(mx,box.x+8,box.x+box.w-8),y:my-13,class:'halo','text-anchor':state.theta>285?'end':state.theta<60?'start':'middle',style:'fill:var(--point)'},Number.isFinite(q.unitGauge)?'0':'+∞');
+  }
+  function updateReadouts(shape,q){
+    $('thetaValue').textContent=formatAnglePi(state.theta);
+    $('theta').setAttribute('aria-valuetext',`${formatAnglePi(state.theta)} radians`);
+    $('radiusValue').textContent=fmt(state.r);
+    $('gaugeValue').textContent=fmt(q.gamma);
+    // Radial-function UI is commented out; retain the geometry calculations.
+    // $('rhoValue').textContent=fmt(q.rho);
+    // $('rhoDetail').textContent=q.rho===0?'No positive step stays in C':Number.isFinite(q.rho)?'Radial boundary distance':'The whole ray stays in C';
+    // $('radialIdentity').innerHTML=state.r===0&&q.rho===0?'γ<sub>C</sub>(0) = 0':'γ<sub>C</sub>(r<b>u</b><sub>θ</sub>) = r / ρ<sub>C</sub>(θ)';
+    // $('radialCalculation').textContent=state.r===0&&q.rho===0?'The gauge at the origin is 0.':`${fmt(q.gamma)} = ${fmt(state.r)} / ${fmt(q.rho)}${q.rho>0&&Number.isFinite(q.rho)?' (rounded)':''}`;
+    $('xCoordinates').textContent=coords(q.x);
+    // $('pCoordinates').textContent=`p = ${coords(q.p)}`;
+    // $('oppositeValue').textContent=fmt(q.oppositeGauge);
+    const cone=shape.kind==='halfspace'&&shape.delta===0,projection=cone?halfspaceProjection(shape,q.x):0;
+    const position=cone?(projection===0?'boundary':projection<0?'inside':'outside'):Math.abs(q.gamma-1)<=1e-9?'boundary':q.gamma<1?'inside':'outside';
+    // $('membership').dataset.position=position;$('membership').textContent=cone?(position==='boundary'?'On ∂C · γ = 0':position==='inside'?'Inside C · γ = 0':'Outside C · γ = +∞'):position==='boundary'?'On ∂C · γ = 1':position==='inside'?'Inside C · γ < 1':'Outside C · γ > 1';
+    // $('boundaryButton').disabled=!Number.isFinite(q.rho)||q.rho>MAX_RADIUS;$('boundaryButton').title=!Number.isFinite(q.rho)?'This direction has no finite radial endpoint.':q.rho>MAX_RADIUS?'Boundary is beyond the distance slider’s range.':'Set r to the radial boundary length.';
+    // $('zeroNote').textContent=!Number.isFinite(q.gamma)?'Here γ_C(x) = +∞: no finite λ > 0 works.':q.gamma===0?(state.r===0?'At x = 0, the scaled set is {0}.':'Here γ_C(x) = 0: every λ > 0 works, but x ∉ 0C = {0}.'):'';
+    // $('homogeneityCheck').textContent=`At α = 2: ${fmt(gauge(shape,q.x.map(v=>2*v)))} = 2 × ${fmt(q.gamma)}`;
+    $('geometryNote').classList.toggle('limited',state.moveLimited);
+    $('geometryNote').textContent=shape.kind==='halfspace'?(shape.delta>0?'γ_C(x) = max{0, ⟨a, x⟩/δ}.':'δ = 0: γ_C(x) = 0 on C, and +∞ outside C.'):state.shape==='custom'?(state.moveLimited?'Move limited: the protected circle must remain inside C.':'Drag handles or use arrow keys. The protected circle stays inside C.'):'';
+    // Default note hidden: 'Equal axis scales · view fits the displayed sets'.
+    $('geometryNote').hidden=!$('geometryNote').textContent;
+    $('halfspaceControls').hidden=shape.kind!=='halfspace';
+    if(shape.kind==='halfspace'){
+      $('halfspaceAngleValue').textContent=formatAnglePi(state.halfspaceAngle);
+      $('halfspaceAngle').setAttribute('aria-valuetext',`${formatAnglePi(state.halfspaceAngle)} radians`);
+      $('halfspaceNormValue').textContent=fmt(state.halfspaceNorm,2);
+      $('halfspaceDeltaValue').textContent=fmt(state.halfspaceDelta,2);
+      $('normalValue').textContent=`a = ${coords(shape.a)}, δ = ${fmt(shape.delta,2)}`;
+    }
+  }
+  function render(){pendingFrame=0;document.documentElement.dataset.shape=state.shape;const shape=currentShape(),q=resultFor(shape,state.theta,state.r);renderGeometry(shape,q);renderCurve(shape,q);updateReadouts(shape,q);}
+  function scheduleRender(){if(!pendingFrame)pendingFrame=requestAnimationFrame(render);}
+  function announce(){$('announce').textContent=$('geometryDescription').textContent;}
+  function pointerWorld(event){
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform($('geometry').getScreenCTM().inverse());
+    return [(p.x-camera.cx)/camera.scale,(camera.cy-p.y)/camera.scale];
+  }
+  function setPointPosition(position){
+    const radius=Math.hypot(...position);state.r=Math.min(MAX_RADIUS,radius);
+    // Preserve the chosen direction at the origin, where atan2 is undefined.
+    if(radius>0){
+      state.theta=(Math.atan2(position[1],position[0])*180/Math.PI+360)%360;
+      const cardinal=Math.round(state.theta/90)*90;
+      if(Math.abs(state.theta-cardinal)<1e-10)state.theta=cardinal%360;
+    }
+    $('theta').value=state.theta;$('radius').value=state.r;
+  }
+  $('pointHandle').addEventListener('pointerdown',event=>{
+    if(event.button!==0||pointDrag!==null||dragIndex!==null)return;
+    event.preventDefault();
+    const pointer=pointerWorld(event),x=resultFor(currentShape(),state.theta,state.r).x;
+    pointDrag={pointerId:event.pointerId,offset:pointer.map((v,i)=>v-x[i])};
+    $('pointHandle').setPointerCapture(event.pointerId);
+    $('pointHandle').classList.add('dragging');$('pointHandle').focus({preventScroll:true});
+  });
+  $('pointHandle').addEventListener('pointermove',event=>{
+    if(pointDrag===null||event.pointerId!==pointDrag.pointerId)return;
+    event.preventDefault();
+    let position=pointerWorld(event).map((v,i)=>v-pointDrag.offset[i]);
+    // A small snap region makes the exact origin easy to select with a pointer.
+    if(Math.hypot(...position)*camera.scale<4)position=[0,0];
+    setPointPosition(position);scheduleRender();
+  });
+  function finishPointDrag(event){
+    if(pointDrag===null||(event&&event.pointerId!==pointDrag.pointerId))return;
+    const pointerId=pointDrag.pointerId;pointDrag=null;
+    if($('pointHandle').hasPointerCapture(pointerId))$('pointHandle').releasePointerCapture(pointerId);
+    $('pointHandle').classList.remove('dragging');render();announce();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])$('pointHandle').addEventListener(type,finishPointDrag);
+  $('pointHandle').addEventListener('keydown',event=>{
+    const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];
+    if(!direction||pointDrag!==null)return;event.preventDefault();
+    const step=event.shiftKey?.25:.05,x=resultFor(currentShape(),state.theta,state.r).x;
+    setPointPosition(x.map((v,i)=>v+step*direction[i]));render();announce();
+  });
+  $('shape').addEventListener('change',()=>{state.shape=$('shape').value;state.moveLimited=false;curveCache=null;makeHandles();render();announce();});
+  $('theta').addEventListener('input',()=>{state.theta=Number($('theta').value);scheduleRender();});$('theta').addEventListener('change',announce);
+  $('radius').addEventListener('input',()=>{state.r=Number($('radius').value);scheduleRender();});$('radius').addEventListener('change',announce);
+  for(const id of ['halfspaceAngle','halfspaceNorm','halfspaceDelta']){
+    $(id).addEventListener('input',()=>{state[id]=Number($(id).value);curveCache=null;scheduleRender();});
+    $(id).addEventListener('change',announce);
+  }
+  $('showScaled').addEventListener('change',()=>{state.showScaled=$('showScaled').checked;render();announce();});
+  // $('boundaryButton').addEventListener('click',()=>{const rho=radial(currentShape(),state.theta);if(rho>MAX_RADIUS)return;state.r=rho;$('radius').value=rho;render();announce();});
+  // Theme switching temporarily disabled; the document uses fixed light colors.
+  // const preference=matchMedia('(prefers-color-scheme: dark)');function applyTheme(){document.documentElement.dataset.theme=state.theme==='system'?(preference.matches?'dark':'light'):state.theme;}
+  // $('theme').addEventListener('change',()=>{state.theme=$('theme').value;applyTheme();});preference.addEventListener('change',applyTheme);
+  $('resetButton').addEventListener('click',()=>{finishPointDrag();state.shape='disk';state.theta=35;state.r=1.5;state.showScaled=true;state.points=initialPoints.map(p=>p.slice());state.moveLimited=false;state.halfspaceAngle=0;state.halfspaceNorm=1;state.halfspaceDelta=1;dragIndex=null;curveCache=null;$('shape').value='disk';$('theta').value=35;$('radius').value=1.5;$('showScaled').checked=true;for(const id of ['halfspaceAngle','halfspaceNorm','halfspaceDelta'])$(id).value=state[id];makeHandles();render();announce();});
+  function runSelfTests(){
+    const checks=[];function test(name,fn){try{if(!fn())throw new Error('Assertion failed');checks.push({name,passed:true});}catch(error){checks.push({name,passed:false,error:error.message});}}
+    test('Disk gauge and radial function',()=>close(gauge(shapes.disk,[3,4]),5)&&close(radial(shapes.disk,41),1));
+    test('Ellipse radial formula differs from support formula',()=>close(radial({kind:'ellipse',a:2,b:1},45),Math.sqrt(8/5)));
+    test('Ellipse gauge and normalization',()=>{const c={kind:'ellipse',a:2,b:1},g=gauge(c,[2,1]);return close(g,Math.SQRT2)&&close(gauge(c,[2/g,1/g]),1);});
+    test('Square diagonal ray hits a vertex',()=>{const q=resultFor(shapes.square,45,2);return close(q.rho,Math.SQRT2)&&close(q.p[0],1)&&close(q.p[1],1)&&close(gauge(shapes.square,[2,2]),2);});
+    test('Asymmetric gauge distinguishes opposite directions',()=>{const c={kind:'polygon',vertices:[[-1,-1],[2,-1],[2,1],[-1,1]]};return close(gauge(c,[1,0]),.5)&&close(gauge(c,[-1,0]),1);});
+    test('Halfspace gauge: positive, tangent, and recession vectors',()=>{const c=shapes.halfspace;return gauge(c,[2,7])===2&&gauge(c,[0,3])===0&&gauge(c,[-2,7])===0;});
+    test('Halfspace radial lengths: finite forward, infinite tangent and backward',()=>close(radial(shapes.halfspace,45),Math.SQRT2)&&[90,135,180,270].every(t=>radial(shapes.halfspace,t)===Infinity));
+    test('Exact cardinal directions have no spurious positive gauge',()=>[90,270].every(t=>gauge(shapes.halfspace,unit(t))===0));
+    test('Near-tangent forward rays still have finite contact',()=>[89.999,270.001].every(t=>{const q=resultFor(shapes.halfspace,t,2);return Number.isFinite(q.rho)&&q.rho>10000&&q.gamma>0&&close(q.p[0],1);}));
+    test('Unbounded rays have no finite boundary point',()=>[90,135,180,270].every(t=>{const q=resultFor(shapes.halfspace,t,2);return q.p===null&&q.gamma===0&&q.x.every(Number.isFinite);}));
+    test('Zero-gauge nonzero vector belongs to every positive dilation, not 0C',()=>{const x=[-2,1];return Math.hypot(...x)>0&&[1e-6,.1,1,100].every(t=>halfspaceProjection(shapes.halfspace,x)<=t*shapes.halfspace.delta);});
+    test('Halfspace positive scaled boundary passes through x',()=>[0,37,315].every(t=>{const q=resultFor(shapes.halfspace,t,2);return q.gamma>0&&close(halfspaceProjection(shapes.halfspace,q.x),q.gamma*shapes.halfspace.delta);}));
+    test('General halfspace uses the full normal and offset',()=>{const c={kind:'halfspace',a:[3,4],delta:2};return close(gauge(c,[1,1]),3.5)&&close(gauge(c,[-1,-1]),0)&&close(radial(c,Math.atan2(4,3)*180/Math.PI),.4)&&close(maxUnitGauge(c),2.5);});
+    test('Rotated tangencies round to zero only at dot-product roundoff',()=>{const c={kind:'halfspace',a:unit(37).map(v=>2*v),delta:.5};return [127,307].every(t=>gauge(c,unit(t))===0&&radial(c,t)===Infinity)&&[126.999999,307.000001].every(t=>gauge(c,unit(t))>0&&Number.isFinite(radial(c,t)));});
+    test('Small genuine positive projections are retained',()=>{const c={kind:'halfspace',a:[1,0],delta:1};return gauge(c,[1e-16,1])===1e-16&&gauge(c,[-1e-16,1])===0;});
+    test('Positive common scaling of normal and offset preserves the halfspace gauge',()=>{const base={kind:'halfspace',a:[3,-4],delta:2};return [.2,3,20].every(s=>{const c={kind:'halfspace',a:base.a.map(v=>s*v),delta:s*base.delta};return [[-2,1],[3,4],[4,-1],[0,0]].every(x=>close(gauge(c,x),gauge(base,x)))&&[0,37,90,180,270].every(t=>close(radial(c,t),radial(base,t)));});});
+    test('Zero-offset halfspace gauge is zero inside and infinite outside',()=>{const c={kind:'halfspace',a:[3,4],delta:0};return gauge(c,[3,4])===Infinity&&gauge(c,[-3,-4])===0&&gauge(c,[-4,3])===0&&gauge(c,[0,0])===0&&maxUnitGauge(c)===Infinity;});
+    test('Zero-offset halfspace radial values are zero or infinity',()=>{const c={kind:'halfspace',a:[1,0],delta:0};return [0,45,315,360].every(t=>radial(c,t)===0)&&[90,135,180,270].every(t=>radial(c,t)===Infinity);});
+    test('Zero-offset results never construct an invalid radial point',()=>{const c={kind:'halfspace',a:[1,0],delta:0};return [0,45,90,180,270].every(t=>[0,1,2].every(r=>{const q=resultFor(c,t,r);return q.p===null&&q.x.every(Number.isFinite)&&!Number.isNaN(q.gamma)&&q.gamma===(r===0||q.u[0]<=0?0:Infinity);}));});
+    test('Extended halfspace gauge remains positively homogeneous',()=>{const c={kind:'halfspace',a:[3,4],delta:0};return [.2,1,3].every(s=>[[3,4],[-3,-4],[-4,3]].every(x=>close(gauge(c,x.map(v=>s*v)),s*gauge(c,x))))&&gauge(c,[0,0])===0;});
+    test('Zero-offset halfspace is invariant under positive normal scaling',()=>{const base={kind:'halfspace',a:[3,4],delta:0};return [.2,3,20].every(s=>{const c={kind:'halfspace',a:base.a.map(v=>s*v),delta:0};return [[3,4],[-3,-4],[-4,3],[0,0]].every(x=>close(gauge(c,x),gauge(base,x)));});});
+    test('Invalid halfspace parameters are rejected',()=>[{a:[0,0],delta:1},{a:[1,0],delta:-1},{a:[Infinity,0],delta:1}].every(parameters=>{try{gauge({kind:'halfspace',...parameters},[1,1]);return false;}catch{return true;}}));
+    test('Hull removes duplicates and interior points',()=>hull([[1,1],[-1,1],[1,-1],[-1,-1],[0,0],[1,1]]).length===4);
+    test('Origin-outside hull is rejected',()=>!validHull(hull([[1,0],[2,0],[1,1]])));
+    test('Collinear hull is rejected',()=>!validHull(hull([[-1,0],[0,0],[1,0]])));
+    test('Origin-on-boundary hull is rejected',()=>!validHull(hull([[0,0],[1,0],[0,1]])));
+    test('Thin origin-containing hull is rejected for editing',()=>!validHull(hull([[-1,-.05],[1,-.05],[1,.05],[-1,.05]])));
+    test('Valid interior-handle move is accepted',()=>{const m=movePoint(initialPoints,0,[0,0]);return !m.limited&&validHull(hull(m.points))&&hull(m.points).length===5;});
+    test('Origin-preserving moves remain valid after repeated attempts',()=>{
+      let points=initialPoints.map(p=>p.slice()),limited=false;
+      for(let pass=0;pass<2;pass++)for(let i=0;i<points.length;i++){const m=movePoint(points,i,[2.6,1.8]);points=m.points;limited||=m.limited;if(!validHull(hull(points)))return false;}
+      return limited;
+    });
+    for(const[name,c]of Object.entries({...shapes,custom:{kind:'polygon',vertices:hull(initialPoints)}})){
+      test(`${name}: positive radial lengths, possibly infinite for an unbounded set`,()=>Array.from({length:73},(_,i)=>5*i).every(t=>{const rho=radial(c,t);return rho>0&&(Number.isFinite(rho)||c.kind==='halfspace'&&rho===Infinity);}));
+      test(`${name}: finite radial contact or unbounded ray`,()=>[0,37,90,145,180,270,360].every(t=>{const q=resultFor(c,t,1.7);return close(gauge(c,q.x),q.gamma)&&(Number.isFinite(q.rho)?close(gauge(c,q.p),1)&&close(Math.hypot(...q.p),q.rho):q.p===null&&q.gamma===0);}));
+      test(`${name}: positive homogeneity including zero`,()=>[0,.3,1,2,3].every(a=>[0,37,120,270].every(t=>{const x=unit(t).map(v=>v*1.2);return close(gauge(c,x.map(v=>a*v)),a*gauge(c,x));})));
+      test(`${name}: positive-gauge boundary or zero infimum`,()=>[0,37,90,211].every(t=>{const q=resultFor(c,t,2.3);return q.gamma>0?close(gauge(c,q.x.map(v=>v/q.gamma)),1)&&gauge(c,q.x.map(v=>v/(.9*q.gamma)))>1&&gauge(c,q.x.map(v=>v/(1.1*q.gamma)))<1:q.p===null&&[1e-6,.1,1,100].every(a=>gauge(c,q.x.map(v=>v/a))<=1);}));
+      test(`${name}: zero point remains finite`,()=>{const q=resultFor(c,137,0);return q.gamma===0&&q.oppositeGauge===0&&q.x.every(v=>v===0)&&(q.p===null||q.p.every(Number.isFinite));});
+      test(`${name}: full rotation is periodic`,()=>close(radial(c,0),radial(c,360)));
+      if(c.kind==='polygon')test(`${name}: radial contact satisfies every halfspace`,()=>Array.from({length:73},(_,i)=>5*i).every(t=>{const p=unit(t).map(v=>v*radial(c,t));return planes(c.vertices).every(({n,b})=>dot(n,p)<=b+1e-9);}));
+    }
+    for(const name of ['disk','ellipse','square'])test(`${name}: centrally symmetric gauge`,()=>[11,37,126,209].every(t=>close(gauge(shapes[name],unit(t)),gauge(shapes[name],unit(t).map(v=>-v)))));
+    const failed=checks.filter(c=>!c.passed);return{passed:checks.length-failed.length,total:checks.length,failed,checks};
+  }
+  window.GaugeDemo={getState:()=>({...state,points:state.points.map(p=>p.slice()),camera:{...camera},result:resultFor(currentShape(),state.theta,state.r)}),geometry:{hull,radial,gauge,shapes,originMargin,validHull,movePoint,planes,MIN_MARGIN},runSelfTests};
+  // applyTheme();
+  render();const tests=runSelfTests();
+  // The details panel is commented out; geometry checks still run on load.
+  // $('testStatus').textContent=tests.failed.length?`Geometry checks failed: ${tests.failed.map(c=>c.name).join('; ')}`:`${tests.passed}/${tests.total} geometry checks passed: radial formulas, boundary contact, positive homogeneity, asymmetry, zero, and origin-preserving edits.`;
+  if(tests.failed.length)console.error('Geometry self-tests failed',tests.failed);
+})();
+</script>
+</body>
+</html>

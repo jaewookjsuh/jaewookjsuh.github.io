@@ -42,6 +42,107 @@
   margin: 2rem 0;
 }
 
+// Teaching: keep course resources collapsed until the course is selected.
+.teaching-institution {
+  display: block;
+  margin-top: 0.4rem;
+  color: #6c757d;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.teaching-course {
+  margin-bottom: 2rem;
+  border-bottom: 1px solid #dee2e6;
+
+  > summary {
+    position: relative;
+    padding: 0.75rem 2rem 1rem 0;
+    cursor: pointer;
+    list-style: none;
+
+    &::marker { content: ""; }
+    &::-webkit-details-marker { display: none; }
+
+    &::after {
+      content: "+";
+      position: absolute;
+      top: 0.75rem;
+      right: 0.25rem;
+      color: #0085a1;
+      font-size: 1.5rem;
+      line-height: 1.35;
+    }
+
+    &:hover .teaching-course-title { color: #0085a1; }
+    &:focus-visible { outline: 2px solid #0085a1; outline-offset: 4px; }
+  }
+
+  &[open] > summary::after { content: "−"; }
+}
+
+.teaching-course-title {
+  margin: 0;
+  font-size: 1.5rem;
+  line-height: 1.35;
+}
+
+.teaching-course-meta {
+  display: block;
+  margin-top: 0.15rem;
+  color: #6c757d;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.5;
+}
+
+.teaching-course-content {
+  padding: 0.75rem 0 1rem;
+
+  > h3 { font-size: 1.25rem; }
+
+  > .table {
+    th:not(:last-child),
+    td:not(:last-child) {
+      padding-right: 0.75rem;
+    }
+
+    th + th,
+    td + td {
+      border-left: 1px solid #dee2e6;
+      padding-left: 0.75rem;
+    }
+  }
+}
+
+.teaching-slides-table {
+  th:first-child,
+  td:first-child {
+    white-space: nowrap;
+  }
+}
+
+.teaching-course-entry {
+  padding: 0.75rem 0 1rem;
+}
+
+.teaching-course-note {
+  margin: 0.75rem 0 0;
+  font-size: 1rem;
+  line-height: 1.6;
+}
+
+.teaching-course-compact {
+  > summary { padding-bottom: 0.5rem; }
+
+  > .teaching-course-content {
+    padding-top: 0;
+
+    > :first-child { margin-top: 0; }
+  }
+}
+
 // Personal: a chronological collection of videos.
 header.masthead.masthead-compact {
   margin-bottom: 32px;

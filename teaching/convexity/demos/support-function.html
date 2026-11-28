@@ -1,0 +1,774 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<meta name="description" content="An offline interactive demonstration of support functions, supporting hyperplanes, and maximizing faces of convex sets.">
+<title>Support function · Convexity Lab</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f3f5f8; --panel: #fff; --ink: #182c49; --muted: #52657c;
+    --border: #dbe3ed; --grid: #e9edf3; --axis: #91a0b4; --soft: #f5f8fc;
+    --set: #235bac; --fill: #dce9fa; --vector: #087f78; --line: #ba5721;
+    --point: #b73470; --point-fill: #f5e3ed; --focus: #336ad6;
+    --shadow: 0 5px 24px #1a355309;
+  }
+  /* Theme switching is temporarily disabled for classroom use.
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #101925; --panel: #172335; --ink: #e4ecf7; --muted: #a8b9cf;
+    --border: #304057; --grid: #26364b; --axis: #6c809e; --soft: #1d2d42;
+    --set: #80b4ff; --fill: #243e61; --vector: #5ed2bc; --line: #ffb277;
+    --point: #ff92bd; --point-fill: #55344e; --focus: #8eb5ff;
+    --shadow: 0 5px 24px #00000018;
+  }
+  */
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink); font: 17px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  button, select, input { font: inherit; }
+  button, select { color: var(--ink); background: var(--panel); border: 1px solid var(--border); border-radius: 9px; min-height: 42px; }
+  button { padding: 8px 15px; cursor: pointer; font-weight: 600; }
+  button:hover { background: var(--soft); border-color: var(--axis); }
+  button:disabled { cursor: default; opacity: .5; }
+  select { padding: 8px 32px 8px 12px; width: 100%; }
+  :focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; }
+  [hidden] { display: none !important; }
+  .app { max-width: 1920px; padding: 20px 30px 18px; margin: auto; }
+  header { display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: center; gap: 24px; margin-bottom: 18px; }
+  .eyebrow { color: var(--set); text-transform: uppercase; font-size: 12px; letter-spacing: .16em; font-weight: 750; margin-bottom: 4px; }
+  h1 { font-size: clamp(27px, 2.7vw, 38px); letter-spacing: -.035em; line-height: 1.15; margin: 0; font-weight: 720; }
+  .subtitle { color: var(--muted); margin: 7px 0 0; font-size: 16px; }
+  .header-actions { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+  .theme-control { width: 140px; }
+  .math { font-family: "Cambria Math", Cambria, Georgia, serif; }
+  .formula-banner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; padding: 0 15px; border-left: 1px solid var(--border); }
+  .formula { font-size: clamp(23px, 2.3vw, 30px); white-space: nowrap; }
+  .max { display: inline-flex; flex-direction: column; align-items: center; vertical-align: baseline; line-height: 1; margin: 0 4px; }
+  .max small { font-size: .49em; margin-top: 5px; }
+  .formula-note { color: var(--muted); font-size: 14px; }
+  .formula-note .math { color: var(--ink); font-size: 19px; }
+  .controls { display: grid; grid-template-columns: minmax(200px, .8fr) minmax(270px, 1.15fr) minmax(260px, 1fr); gap: 6px 28px; padding: 12px 22px; background: var(--panel); border: 1px solid var(--border); border-radius: 13px; margin-bottom: 16px; }
+  .vector-parameterization { grid-column: 2 / -1; color: var(--muted); font-size: 19px; }
+  .control-label { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: 15px; font-weight: 650; margin-bottom: 8px; }
+  .control-label output { font-size: 20px; color: var(--vector); font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .control-label label { cursor: pointer; }
+  .shape-control .control-label { font-size: 19px; }
+  .shape-control select { font-size: 20px; }
+  .check-label { display: flex; align-items: center; gap: 7px; }
+  input[type="checkbox"] { width: 17px; height: 17px; accent-color: var(--vector); margin: 0; }
+  input[type="range"] { width: 100%; display: block; accent-color: var(--vector); height: 24px; margin: 3px 0 0; cursor: pointer; }
+  input[type="range"]:disabled { opacity: .38; cursor: default; }
+  .range-labels { display: flex; justify-content: space-between; font-size: 12px; color: var(--muted); margin-top: 0; }
+  .plots { display: grid; height: clamp(520px, 60vh, 660px); grid-template-columns: minmax(0, 1fr) clamp(460px, 31vw, 560px); grid-template-rows: 250px minmax(0, 1fr); grid-template-areas: "geometry values" "geometry curve"; gap: 18px; align-items: stretch; }
+  .card { background: var(--panel); border: 1px solid var(--border); border-radius: 15px; box-shadow: var(--shadow); overflow: hidden; min-width: 0; }
+  .geometry-card { grid-area: geometry; display: flex; flex-direction: column; }
+  .support-plot-card { grid-area: curve; display: flex; flex-direction: column; min-height: 0; }
+  .card-heading { padding: 17px 21px 0; display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+  h2 { font-size: 18px; margin: 0; font-weight: 680; }
+  .tag { background: var(--soft); color: var(--muted); border: 1px solid var(--border); border-radius: 20px; padding: 4px 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .tag.face { color: var(--point); border-color: var(--point); background: var(--point-fill); }
+  .geometry-wrap { position: relative; padding-top: 18px; display: flex; flex-direction: column; flex: 1; min-height: 0; }
+  svg { display: block; width: 100%; overflow: hidden; }
+  #geometry { height: clamp(310px, 43vh, 390px); touch-action: pan-y; }
+  #plot { height: clamp(210px, 28vh, 250px); }
+  .plots .geometry-card #geometry, .plots .support-plot-card #plot { height: auto; flex: 1; min-height: 0; }
+  svg text { font-family: system-ui, sans-serif; fill: var(--muted); font-size: 18px; }
+  svg .math-label { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 25px; }
+  #geometry .math-label { font-size: 32px; }
+  svg .halo { paint-order: stroke; stroke: var(--panel); stroke-width: 6px; stroke-linejoin: round; }
+  .grid-line { stroke: var(--grid); stroke-width: 1; }
+  .axis { stroke: var(--axis); stroke-width: 1.4; }
+  .legend { display: flex; flex-wrap: wrap; flex-shrink: 0; gap: 9px 22px; padding: 0 21px 16px; font-size: 18px; color: var(--muted); }
+  .legend span { display: inline-flex; align-items: center; gap: 7px; }
+  .swatch { width: 19px; height: 3px; display: inline-block; border-radius: 2px; background: currentColor; }
+  .swatch.dot { height: 9px; width: 9px; border-radius: 50%; }
+  .geometry-tools { border-top: 1px solid var(--border); padding: 11px 19px; display: flex; flex-shrink: 0; align-items: center; justify-content: space-between; gap: 15px; min-height: 65px; }
+  .shape-note { font-size: 14px; color: var(--muted); }
+  #edgeButton { font-size: 14px; min-width: 127px; }
+  .handle { cursor: grab; touch-action: none; }
+  .handle:active { cursor: grabbing; }
+  .handle:focus-visible { outline: none; stroke: var(--focus); stroke-width: 4; }
+  .vector-handle { cursor: grab; touch-action: none; }
+  .vector-handle.dragging { cursor: grabbing; }
+  .vector-handle:focus-visible { outline: none; }
+  .vector-handle:focus-visible #vectorPoint { stroke: var(--focus); stroke-width: 3.5; }
+  .readouts { grid-area: values; display: grid; grid-template-columns: 1fr; align-content: center; gap: 15px; padding: 18px 22px; }
+  .metric-label { font-size: 14px; color: var(--muted); margin-bottom: 4px; }
+  #pointLabel { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .3em; font-size: 22px; line-height: 1.35; margin-bottom: 6px; }
+  .point-name, .point-definition { display: inline-flex; align-items: baseline; gap: .25em; white-space: nowrap; }
+  #pointLabel math, #pointDetail math { font-family: "Cambria Math", Cambria, Georgia, serif; font-size: 1em; }
+  #pointLabel mi[mathvariant="bold"], #pointDetail mi[mathvariant="bold"] { font-weight: 700; font-style: normal; }
+  .metric-number { font-size: clamp(28px, 3vw, 39px); font-weight: 650; line-height: 1.2; font-variant-numeric: tabular-nums; color: var(--line); }
+  #pointValue { color: var(--point); font-size: clamp(23px, 2.2vw, 31px); }
+  .metric-detail { font-size: 13px; color: var(--muted); min-height: 20px; margin-top: 5px; }
+  .value-summary { display: grid; grid-template-columns: minmax(0, 1fr) max-content; gap: 18px; padding-bottom: 8px; }
+  .value-summary .metric-label { font-size: 32px; line-height: 1.2; height: 44px; margin-bottom: 6px; }
+  .value-summary .metric-number { font-size: clamp(28px, 2.7vw, 36px); white-space: nowrap; }
+  #directionValue { color: var(--vector); }
+  .identity { margin: 0 22px 18px; padding: 12px 15px; background: var(--soft); border-radius: 9px; }
+  .identity .math { font-size: 21px; }
+  .identity-caption { font-size: 13px; color: var(--muted); margin-top: 4px; }
+  .explanation { margin-top: 17px; display: flex; align-items: baseline; gap: 15px; padding: 0 4px; font-size: 16px; }
+  .explanation .lead { flex-shrink: 0; color: var(--point); font-weight: 650; }
+  #explanationText { color: var(--muted); }
+  details { margin: 13px 4px 0; color: var(--muted); font-size: 13px; }
+  summary { cursor: pointer; width: fit-content; }
+  .details-body { max-width: 1000px; padding: 8px 0; line-height: 1.7; }
+  .details-body p { margin: 5px 0; }
+  #testStatus { font-variant-numeric: tabular-nums; }
+  .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+  @media (min-width: 1500px) { .app { padding-top: 30px; } }
+  @media (max-width: 1100px) {
+    .plots { height: auto; grid-template-columns: 1fr; grid-template-rows: auto; grid-template-areas: "geometry" "values" "curve"; }
+    .geometry-wrap { flex: none; }
+    .plots .geometry-card #geometry { flex: none; height: clamp(360px, 48vh, 520px); }
+    .plots .support-plot-card #plot { flex: none; height: 240px; }
+  }
+  @media (max-width: 1000px) {
+    .app { padding: 20px; }
+    header { grid-template-columns: 1fr auto; }
+    .formula-banner { grid-row: 2; grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; border: 0; padding: 12px 18px; background: var(--panel); border-radius: 12px; }
+    .header-actions { grid-row: 1; grid-column: 2; }
+    .controls { grid-template-columns: 1fr 1fr; gap: 14px 25px; }
+    .vector-parameterization { grid-column: 1 / -1; }
+    .shape-control { grid-column: 1 / -1; display: flex; align-items: center; gap: 18px; }
+    .shape-control .control-label { margin: 0; }
+    .shape-control select { max-width: 360px; }
+    .card-heading { align-items: flex-start; padding: 15px 16px 0; }
+    .tag { font-size: 11px; }
+    h2 { font-size: 16px; }
+    .readouts { grid-template-columns: 1fr; gap: 10px; }
+    .metric-number { font-size: 30px; }
+    .identity .math { font-size: 18px; }
+    .formula-note { font-size: 14px; }
+  }
+  @media (max-width: 730px) {
+    .app { padding: 17px 12px; }
+    header { display: flex; align-items: flex-start; flex-wrap: wrap; gap: 14px; }
+    .header-actions { gap: 8px; order: 1; }
+    .subtitle { font-size: 14px; }
+    .formula-banner { align-items: flex-start; flex-direction: column; gap: 12px; padding: 16px; order: 2; width: 100%; }
+    .formula-note { text-align: left; }
+    .controls { grid-template-columns: 1fr; padding: 15px 17px; }
+    .shape-control { display: block; }
+    .shape-control .control-label { margin-bottom: 8px; }
+    .shape-control select { max-width: none; }
+    .plots { grid-template-columns: 1fr; }
+    .plots .geometry-card #geometry { height: auto; aspect-ratio: 760 / 485; }
+    .plots .support-plot-card #plot { height: auto; aspect-ratio: 600 / 290; }
+    .readouts { grid-template-columns: 1fr; }
+    .value-summary { grid-template-columns: 1fr; gap: 16px; }
+    .value-summary .metric-label { font-size: 28px; height: 40px; }
+    .value-summary .metric-number { font-size: 32px; }
+    .card-heading { align-items: center; }
+    .explanation { display: block; }
+    .explanation .lead { display: block; margin-bottom: 4px; }
+    .legend { font-size: 16px; gap: 8px 16px; padding-left: 16px; padding-right: 16px; }
+    .geometry-tools { padding: 12px 16px; }
+    .shape-note { font-size: 13px; }
+  }
+</style>
+</head>
+<body>
+<main class="app">
+  <header>
+    <div>
+      <!-- <div class="eyebrow">Convexity / Interactive lab</div> -->
+      <h1>Support function</h1>
+      <!-- <p class="subtitle">Rotate a direction. Find the farthest supporting hyperplane.</p> -->
+    </div>
+    <section class="formula-banner" aria-label="Support function definition">
+      <div class="formula math">σ<sub>S</sub>(<b>r</b>) = <span class="max">sup<small><b>x</b> ∈ S</small></span> ⟨<b>r</b>, <b>x</b>⟩</div>
+      <div class="formula-note"><span class="math"><i>S</i> ⊆ ℝ²</span></div>
+    </section>
+    <div class="header-actions">
+      <!-- Theme selection temporarily disabled; the page stays light.
+      <label class="theme-control"><span class="sr-only">Color theme</span>
+        <select id="theme"><option value="system">Auto theme</option><option value="light">Light</option><option value="dark">Dark</option></select>
+      </label>
+      -->
+      <button id="resetButton" type="button">Reset</button>
+    </div>
+  </header>
+  <section class="controls" aria-label="Explore the support function">
+    <div class="shape-control">
+      <div class="control-label"><label for="shape">Set S</label></div>
+      <select id="shape">
+        <option value="disk">Unit disk</option><option value="ellipse">Ellipse</option>
+        <option value="square">Square</option><option value="triangle">Triangle</option>
+        <option value="asymmetric" selected>Asymmetric polygon</option><option value="custom">Custom polygon · drag points</option>
+      </select>
+    </div>
+    <div>
+      <div class="control-label"><label for="theta">Direction θ</label><output id="thetaValue" for="theta">≈ 0.194π</output></div>
+      <input id="theta" type="range" min="0" max="360" step="any" value="35" aria-label="Direction angle in radians" aria-valuetext="≈ 0.194π radians">
+      <div class="range-labels"><span>0</span><span>π/2</span><span>π</span><span>3π/2</span><span>2π</span></div>
+    </div>
+    <div>
+      <div class="control-label"><label class="check-label" for="scaleEnabled"><input id="scaleEnabled" type="checkbox">Vary length α = ‖r‖</label><output id="alphaValue" for="alpha">1.00</output></div>
+      <input id="alpha" type="range" min="0" max="3" step="any" value="1" disabled aria-label="Vector length alpha">
+      <div class="range-labels"><span>0</span><span>1</span><span>2</span><span>3</span></div>
+    </div>
+    <div class="vector-parameterization math"><b>r</b> = α (cos θ, sin θ), &nbsp; α ≥ 0</div>
+  </section>
+  <section class="plots" aria-label="Linked geometric and function plots">
+    <article class="card geometry-card">
+      <!-- Geometry heading and maximizer badge temporarily hidden for classroom use.
+      <div class="card-heading"><h2>Set &amp; supporting hyperplane</h2><span id="faceTag" class="tag">One maximizer</span></div>
+      -->
+      <div class="geometry-wrap">
+        <svg id="geometry" viewBox="0 0 760 485" role="img" aria-labelledby="geometryTitle geometryDescription">
+          <title id="geometryTitle">Convex set and its supporting hyperplane</title>
+          <desc id="geometryDescription">A coordinate plane with the set S, direction vector r, the maximizing face, and a supporting hyperplane.</desc>
+          <defs>
+            <clipPath id="planeClip"><rect x="39" y="17" width="682" height="440" rx="7"/></clipPath>
+            <marker id="arrowVector" markerWidth="10" markerHeight="8" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L9,4 L0,8 Z" fill="var(--vector)"/></marker>
+            <marker id="arrowAxis" markerWidth="7" markerHeight="6" refX="6" refY="3" orient="auto" markerUnits="userSpaceOnUse"><path d="M0,0 L7,3 L0,6 Z" fill="var(--axis)"/></marker>
+          </defs>
+          <g id="planeGrid"></g>
+          <g id="setLayer" clip-path="url(#planeClip)"></g>
+          <g id="supportLayer" clip-path="url(#planeClip)"></g>
+          <g id="directionLayer" clip-path="url(#planeClip)"></g>
+          <g id="labelLayer" pointer-events="none"></g>
+          <g id="handleLayer"></g>
+          <g id="vectorHandle" class="vector-handle" tabindex="0" role="button" aria-label="Vector r; drag or use arrow keys to move its tip.">
+            <title>Drag the tip of r to change its direction and length</title>
+            <circle id="vectorHitArea" r="20" fill="transparent" pointer-events="all"/>
+            <circle id="vectorPoint" r="10" fill="none" stroke="var(--vector)" stroke-width="2"/>
+          </g>
+        </svg>
+      </div>
+      <div class="legend" aria-label="Plot legend">
+        <span><i class="swatch" style="color:var(--set)"></i>Set S</span>
+        <span><i class="swatch" style="color:var(--vector)"></i>Direction r</span>
+        <span><i class="swatch" style="color:var(--line)"></i>Supporting Hyperplane</span>
+        <span><i class="swatch dot" style="color:var(--point)"></i>Maximizers</span>
+      </div>
+      <div class="geometry-tools"><span id="shapeNote" class="shape-note"></span><button id="edgeButton" type="button" hidden>Show an edge</button></div>
+    </article>
+    <section class="card readouts" aria-label="Direction, support value, and maximizer">
+        <div class="value-summary" aria-label="Direction vector and support value">
+          <div><div class="metric-label math">r</div><div class="metric-number" id="directionValue"></div></div>
+          <div><div class="metric-label math">σ<sub>S</sub>(r)</div><div class="metric-number" id="supportValue">1.000</div></div>
+        </div>
+        <div>
+          <div class="metric-label" id="pointLabel">
+            <span class="point-name"><span id="pointLabelText">Maximizing point</span>
+              <math id="pointSymbol" aria-label="x star"><mrow><msup><mi mathvariant="bold">x</mi><mo>∗</mo></msup><mo>,</mo></mrow></math>
+            </span>
+            <span class="point-definition" id="pointDefinition">i.e.,
+              <math aria-label="inner product of r and x star equals sigma sub S of r"><mrow><mo>⟨</mo><mi mathvariant="bold">r</mi><mo>,</mo><msup><mi mathvariant="bold">x</mi><mo>∗</mo></msup><mo>⟩</mo><mo>=</mo><msub><mi>σ</mi><mi>S</mi></msub><mo>(</mo><mi mathvariant="bold">r</mi><mo>)</mo></mrow></math>
+            </span>
+          </div>
+          <div class="metric-number" id="pointValue"></div>
+          <div class="metric-detail" id="pointDetail" hidden>
+            <span id="pointFaceDetail" hidden>The entire pink face also maximizes.</span>
+            <span id="pointZeroDetail" hidden>
+              <math aria-label="inner product of zero and x equals zero"><mrow><mo>⟨</mo><mn>0</mn><mo>,</mo><mi mathvariant="bold">x</mi><mo>⟩</mo><mo>=</mo><mn>0</mn></mrow></math>
+              for every <math><mrow><mi mathvariant="bold">x</mi><mo>∈</mo><mi>S</mi></mrow></math>.
+            </span>
+          </div>
+        </div>
+      <!-- Positive-homogeneity box temporarily hidden for classroom use.
+      <div class="identity">
+        <div class="math">σ<sub>S</sub>(α<b>e</b><sub>θ</sub>) = α σ<sub>S</sub>(<b>e</b><sub>θ</sub>)</div>
+        <div class="identity-caption" id="homogeneity"></div>
+        <div class="identity-caption math"><b>e</b><sub>θ</sub> = (cos θ, sin θ)</div>
+      </div>
+      -->
+    </section>
+    <article class="card support-plot-card">
+      <div class="card-heading"><h2>Support vs. direction</h2><span id="curveTag" class="tag">α = 1.00</span></div>
+      <svg id="plot" viewBox="0 0 600 290" role="img" aria-labelledby="plotTitle plotDescription">
+        <title id="plotTitle">Support value as a function of angle</title>
+        <desc id="plotDescription">The support value at the current vector length plotted for all angles, with a marker at the selected angle.</desc>
+      </svg>
+    </article>
+  </section>
+  <!-- Supporting-hyperplane explanation temporarily hidden.
+  <div class="explanation"><span class="lead" id="explanationLead">A supporting hyperplane</span><span id="explanationText"></span></div>
+  -->
+  <!-- Classroom view: keep implementation details and checks out of the interface.
+  <details>
+    <summary>Mathematical details &amp; geometry checks</summary>
+    <div class="details-body">
+      <p>For α &gt; 0, the line is ⟨r, x⟩ = σ<sub>S</sub>(r), and S lies in the half-plane ⟨r, x⟩ ≤ σ<sub>S</sub>(r). The line’s signed offset along e<sub>θ</sub> is σ<sub>S</sub>(r)/α. Scaling r by a positive factor changes the value, but leaves the line and its maximizing face unchanged.</p>
+      <p>The disk and ellipse use analytical formulas. Polygons use the maximum over their vertices; custom points are replaced by their convex hull for the set computation. Points moved inside the hull remain draggable. A point or segment is also allowed.</p>
+      <p>Numerical ties use a tolerance of 10<sup>−10</sup> times the larger of 1 and the set’s coordinate scale, evaluated with a unit direction. “Show an edge” selects an exact outward normal. At r = 0, the level set 0 = 0 is the whole plane, and every point of S is a maximizer.</p>
+      <p id="testStatus" role="status"></p>
+    </div>
+  </details>
+  -->
+  <div class="sr-only" id="announce" aria-live="polite"></div>
+  <noscript>This demonstration needs JavaScript enabled. It uses no external libraries or network connections.</noscript>
+</main>
+<script>
+'use strict';
+(() => {
+  const $ = id => document.getElementById(id);
+  const NS = 'http://www.w3.org/2000/svg';
+  const TAU = Math.PI * 2;
+  const ELLIPSE_A = 1.8, ELLIPSE_B = 1.05;
+  const initialPoints = [[-1.55,-.8],[-.6,-1.5],[1.15,-1.15],[1.8,.4],[.6,1.5],[-1.3,1.15]];
+  const shapes = {
+    disk: {kind:'disk', name:'Unit disk', note:'S = {x : ‖x‖₂ ≤ 1}'},
+    ellipse: {kind:'ellipse', a:ELLIPSE_A, b:ELLIPSE_B, name:'Ellipse', note:'S = {x : x₁²/1.8² + x₂²/1.05² ≤ 1}'},
+    square: {kind:'polygon', vertices:[[-1,-1],[1,-1],[1,1],[-1,1]], name:'Square', note:'S = [−1, 1]²'},
+    triangle: {kind:'polygon', vertices:[[-1.5,-1],[1.65,-1],[.2,1.6]], name:'Triangle', note:'A triangle: corners give way to entire edges.'},
+    asymmetric: {kind:'polygon', vertices:[[.25,-.45],[1.2,-1.35],[3.2,-.95],[3.75,.35],[2.75,1.5],[1.25,1.15]], name:'Asymmetric polygon', note:'An asymmetric convex polygon with 0 ∉ S.'}
+  };
+  const state = {shape:'asymmetric', theta:35, alpha:1, scaleEnabled:false, points:initialPoints.map(p=>p.slice()), theme:'light'};
+  const dot = (a,b) => a[0]*b[0]+a[1]*b[1];
+  const cross = (o,a,b) => (a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]);
+  const unit = theta => [Math.cos(theta*Math.PI/180), Math.sin(theta*Math.PI/180)];
+  const clamp = (n,lo,hi) => Math.max(lo,Math.min(hi,n));
+  const close = (a,b,tol=1e-9) => Math.abs(a-b)<=tol*Math.max(1,Math.abs(a),Math.abs(b));
+  const fmt = (v,n=3) => (Math.abs(v)<.5*10**(-n)?0:v).toFixed(n).replace('-', '−');
+  const coords = p => `(${fmt(p[0])}, ${fmt(p[1])})`;
+
+  function formatAnglePi(angle){
+    const coefficient=angle/180;
+    for(const denominator of [1,2,3,4,6,8,12]){
+      const numerator=Math.round(coefficient*denominator);
+      if(angle===180*numerator/denominator){
+        if(numerator===0)return '0';
+        const multiple=numerator===1?'π':`${numerator}π`;
+        return denominator===1?multiple:`${multiple}/${denominator}`;
+      }
+    }
+    let rounded=Number(coefficient.toFixed(3));
+    if([0,.5,1,1.5,2].includes(rounded))rounded=Number(coefficient.toPrecision(8));
+    return `≈ ${rounded}π`;
+  }
+
+  // Andrew's monotone chain. Source handles are kept separately from the hull.
+  // No broad cross-product tolerance: thin but valid polygons keep their corners.
+  function hull(points) {
+    const sorted = points.filter(p=>p.every(Number.isFinite)).map(p=>p.slice()).sort((a,b)=>a[0]-b[0]||a[1]-b[1]);
+    const pts = sorted.filter((p,i)=>i===0||p[0]!==sorted[i-1][0]||p[1]!==sorted[i-1][1]);
+    if(pts.length<=2) return pts;
+    const lower=[], upper=[];
+    for(const p of pts) { while(lower.length>=2&&cross(lower.at(-2),lower.at(-1),p)<=0) lower.pop(); lower.push(p); }
+    for(let i=pts.length-1;i>=0;i--) { const p=pts[i]; while(upper.length>=2&&cross(upper.at(-2),upper.at(-1),p)<=0) upper.pop(); upper.push(p); }
+    lower.pop(); upper.pop(); return lower.concat(upper);
+  }
+  function currentShape() {
+    return state.shape==='custom' ? {kind:'polygon', vertices:hull(state.points), name:'Custom polygon'} : shapes[state.shape];
+  }
+  // Result includes an actual maximizer x and, for polygons, all tied vertices.
+  // Work with unit e so the tie decision cannot depend on alpha.
+  function support(shape,theta,alpha=1) {
+    const e=unit(theta), u=e.map(v=>alpha*v);
+    if(alpha===0) return {h:0, base:support(shape,theta,1).h, e,u,x:null,face:[],all:true};
+    let base,x,face=[];
+    if(shape.kind==='disk') { base=1; x=e.slice(); }
+    else if(shape.kind==='ellipse') {
+      base=Math.hypot(shape.a*e[0],shape.b*e[1]);
+      x=[shape.a**2*e[0]/base,shape.b**2*e[1]/base];
+    } else {
+      if(!shape.vertices.length) throw new Error('A nonempty set is required.');
+      const values=shape.vertices.map(v=>dot(e,v));
+      base=Math.max(...values); x=shape.vertices[values.indexOf(base)].slice();
+      const tolerance=1e-10*Math.max(1,...shape.vertices.map(v=>Math.hypot(...v)));
+      face=shape.vertices.filter((v,i)=>base-values[i]<=tolerance).map(v=>v.slice());
+      // Put edge endpoints in tangential order (also handles a degenerate segment).
+      face.sort((a,b)=>(-e[1]*a[0]+e[0]*a[1])-(-e[1]*b[0]+e[0]*b[1]));
+    }
+    return {h:alpha*base,base,e,u,x,face,all:false};
+  }
+  function node(tag,attrs={},text) {
+    const el=document.createElementNS(NS,tag);
+    for(const [key,val] of Object.entries(attrs)) el.setAttribute(key,val);
+    if(text!==undefined) el.textContent=text;
+    return el;
+  }
+  function add(parent,tag,attrs,text) { const el=node(tag,attrs,text); parent.appendChild(el); return el; }
+  // Equal-aspect coordinates stay fixed during slider changes and dragging.
+  // Enabling length control zooms out once to make room for the full vector range.
+  const plane={cx:380,cy:237,scale:85};
+  const screen=p=>[plane.cx+p[0]*plane.scale,plane.cy-p[1]*plane.scale];
+  function line(parent,a,b,attrs={}) { const p=screen(a),q=screen(b); return add(parent,'line',{x1:p[0],y1:p[1],x2:q[0],y2:q[1],...attrs}); }
+  function circle(parent,p,r,attrs={}) { const s=screen(p); return add(parent,'circle',{cx:s[0],cy:s[1],r,...attrs}); }
+  function textAt(parent,p,text,attrs={}) { const s=screen(p); return add(parent,'text',{x:s[0],y:s[1],...attrs},text); }
+  function polygonPath(vertices) { return vertices.map((p,i)=>`${i?'L':'M'}${screen(p).join(',')}`).join(' ') + (vertices.length>2?' Z':''); }
+  function positionSupportLabel(label,result) {
+    const origin=screen(result.e.map(v=>v*result.base));
+    const normal=[result.e[0],-result.e[1]],tangent=[-result.e[1],-result.e[0]];
+    // Intersect the supporting hyperplane with the displayed coordinate plane.
+    let low=-Infinity,high=Infinity;
+    for(const [axis,min,max] of [[0,39,721],[1,17,457]]) {
+      if(Math.abs(tangent[axis])<1e-12) continue;
+      const a=(min-origin[axis])/tangent[axis],b=(max-origin[axis])/tangent[axis];
+      low=Math.max(low,Math.min(a,b));high=Math.min(high,Math.max(a,b));
+    }
+    const size=label.getBBox(),w=size.width,h=size.height;
+    const offset=Math.abs(normal[0])*w/2+Math.abs(normal[1])*h/2+12;
+    const obstacles=[...$('planeGrid').querySelectorAll('.math-label'),...$('labelLayer').querySelectorAll('text')]
+      .filter(el=>el!==label).map(el=>el.getBBox());
+    const points=[result.u,...result.face,...(state.shape==='custom'?state.points:[])];
+    for(const point of points) {const s=screen(point);obstacles.push({x:s[0]-12,y:s[1]-12,width:24,height:24});}
+    const setBox=$('setLayer').getBBox();
+    const overlap=(a,b)=>Math.max(0,Math.min(a.x+a.width,b.x+b.width+6)-Math.max(a.x,b.x-6))*
+      Math.max(0,Math.min(a.y+a.height,b.y+b.height+6)-Math.max(a.y,b.y-6));
+    let best=null;
+    for(const fraction of [.18,.82,.35,.65,.5,.07,.93]) for(const side of [1,-1]) {
+      const t=low+(high-low)*fraction;
+      const cx=origin[0]+t*tangent[0]+side*offset*normal[0];
+      const cy=origin[1]+t*tangent[1]+side*offset*normal[1];
+      const box={x:cx-w/2,y:cy-h/2,width:w,height:h};
+      const overflow=Math.max(0,8-box.x)+Math.max(0,box.x+w-752)+Math.max(0,8-box.y)+Math.max(0,box.y+h-477);
+      const score=overflow*1e6+obstacles.reduce((sum,b)=>sum+30*overlap(box,b),0)+overlap(box,setBox)+(side<0?2:0);
+      if(!best||score<best.score) best={box,score};
+    }
+    // Keep the horizontal equation readable, with its nearest corner beside the line.
+    label.setAttribute('x',clamp(best.box.x,8,752-w)-size.x);
+    label.setAttribute('y',clamp(best.box.y,8,477-h)-size.y);
+  }
+  function drawGrid() {
+    const layer=$('planeGrid');
+    layer.replaceChildren();
+    const limitX=330/plane.scale,limitY=210/plane.scale;
+    for(let i=Math.ceil(-limitX);i<=limitX;i++) if(i!==0) {
+      line(layer,[i,-limitY],[i,limitY],{class:'grid-line'});
+      textAt(layer,[i,-18/plane.scale],String(i),{'text-anchor':'middle','font-size':15});
+    }
+    for(let i=Math.ceil(-limitY);i<=limitY;i++) if(i!==0) {
+      line(layer,[-limitX,i],[limitX,i],{class:'grid-line'});
+      textAt(layer,[-12/plane.scale,i-6/plane.scale],String(i),{'text-anchor':'end','font-size':15});
+    }
+    line(layer,[-limitX,0],[limitX,0],{class:'axis','marker-end':'url(#arrowAxis)'});
+    line(layer,[0,-limitY],[0,limitY],{class:'axis','marker-end':'url(#arrowAxis)'});
+    textAt(layer,[-10/plane.scale,-19/plane.scale],'0',{'text-anchor':'end','font-size':16});
+    textAt(layer,[limitX+8/plane.scale,-19/plane.scale],'x₁',{'class':'math-label','text-anchor':'middle'});
+    textAt(layer,[13/plane.scale,limitY],'x₂',{'class':'math-label'});
+  }
+  let dragIndex=null, dragPointer=null, vectorDrag=null, pendingFrame=0, curveCache=null;
+  function makeHandles() {
+    $('handleLayer').replaceChildren();
+    if(state.shape!=='custom') return;
+    state.points.forEach((p,i)=>{
+      const handle=circle($('handleLayer'),p,9,{'data-handle':i,class:'handle',fill:'var(--panel)',stroke:'var(--set)','stroke-width':2.5,tabindex:0,role:'button','aria-label':`Control point ${i+1}. Drag or use arrow keys to move.`});
+      handle.addEventListener('pointerdown',event=>{
+        if(event.button!==0||dragIndex!==null||vectorDrag!==null) return;
+        event.preventDefault(); dragIndex=i; dragPointer=event.pointerId;
+        handle.setPointerCapture(event.pointerId); handle.focus({preventScroll:true});
+      });
+      handle.addEventListener('pointermove',event=>{
+        if(dragIndex!==i||event.pointerId!==dragPointer) return;
+        event.preventDefault();
+        const pt=new DOMPoint(event.clientX,event.clientY).matrixTransform($('geometry').getScreenCTM().inverse());
+        state.points[i]=[clamp((pt.x-plane.cx)/plane.scale,-3,3),clamp((plane.cy-pt.y)/plane.scale,-2.6,2.6)];
+        curveCache=null; scheduleRender();
+      });
+      const stop=()=>{ if(dragIndex===i) {dragIndex=null;dragPointer=null;announce();} };
+      handle.addEventListener('pointerup',stop); handle.addEventListener('pointercancel',stop); handle.addEventListener('lostpointercapture',stop);
+      handle.addEventListener('keydown',event=>{
+        const deltas={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]};
+        if(!deltas[event.key]) return;
+        event.preventDefault(); const step=event.shiftKey?.25:.05,delta=deltas[event.key];
+        state.points[i]=[clamp(state.points[i][0]+delta[0]*step,-3,3),clamp(state.points[i][1]+delta[1]*step,-2.6,2.6)];
+        curveCache=null; render(); announce();
+      });
+    });
+  }
+  function renderGeometry(shape,result) {
+    const setLayer=$('setLayer'), supportLayer=$('supportLayer'), directionLayer=$('directionLayer'), labels=$('labelLayer');
+    setLayer.replaceChildren(); supportLayer.replaceChildren(); directionLayer.replaceChildren(); labels.replaceChildren();
+    const fill=result.all?'var(--point-fill)':'var(--fill)',stroke=result.all?'var(--point)':'var(--set)';
+    if(shape.kind==='disk'||shape.kind==='ellipse') {
+      add(setLayer,'ellipse',{cx:plane.cx,cy:plane.cy,rx:plane.scale*(shape.a||1),ry:plane.scale*(shape.b||1),fill,stroke,'stroke-width':2.5});
+    } else if(shape.vertices.length===1) circle(setLayer,shape.vertices[0],5,{fill:stroke});
+    else add(setLayer,'path',{d:polygonPath(shape.vertices),fill:shape.vertices.length>2?fill:'none',stroke,'stroke-width':shape.vertices.length>2?2.5:4,'stroke-linejoin':'round'});
+    // A label inside S, chosen away from its current support point.
+    let center=[0,0];
+    if(shape.kind==='polygon') center=shape.vertices.reduce((a,p)=>[a[0]+p[0]/shape.vertices.length,a[1]+p[1]/shape.vertices.length],[0,0]);
+    if(shape.kind!=='polygon'||shape.vertices.length>2) textAt(labels,state.shape==='custom'?center:[center[0]-.4,center[1]-.55],'S',{class:'math-label',style:`fill:${stroke}`,'font-style':'italic'});
+    if(!result.all) {
+      const {e,base,x}=result, p=e.map(v=>v*base),tangent=[-e[1],e[0]];
+      const a=[p[0]-20*tangent[0],p[1]-20*tangent[1]],b=[p[0]+20*tangent[0],p[1]+20*tangent[1]];
+      line(supportLayer,a,b,{stroke:'var(--line)','stroke-width':2.7});
+      // This perpendicular projection gives the signed offset; it need not lie in S.
+      line(supportLayer,[0,0],p,{stroke:'var(--line)','stroke-width':1.5,'stroke-dasharray':'5 5',opacity:.7});
+      if(result.face.length>1) {
+        line(supportLayer,result.face[0],result.face.at(-1),{stroke:'var(--point)','stroke-width':7,'stroke-linecap':'round'});
+        result.face.forEach(v=>circle(supportLayer,v,5,{fill:'var(--point)',stroke:'var(--panel)','stroke-width':1.5}));
+      } else circle(supportLayer,x,7,{fill:'var(--point)',stroke:'var(--panel)','stroke-width':2});
+      line(directionLayer,[0,0],result.u,{stroke:'var(--vector)','stroke-width':3.8,'marker-end':'url(#arrowVector)'});
+      circle(directionLayer,[0,0],3,{fill:'var(--vector)'});
+      // Label r away from x* even when the unit disk makes both endpoints coincide.
+      const sp=screen(result.u), perp=[-e[1],-e[0]], sx=screen(x);
+      const ux=sp[0]+perp[0]*23+e[0]*9,uy=sp[1]+perp[1]*23-e[1]*9;
+      add(labels,'text',{x:ux,y:uy,class:'math-label halo','text-anchor':'middle',style:'fill:var(--vector)'},'r');
+      if(result.face.length<=1) {
+        const preferred=[sx[0]-perp[0]*25+e[0]*7,sx[1]-perp[1]*25-e[1]*7];
+        const pointLabel=add(labels,'text',{x:preferred[0],y:preferred[1],class:'math-label halo','text-anchor':'middle',style:'fill:var(--point)'},'x*');
+        // Keep the larger contact label clear of axis names and the vector label.
+        const obstacles=[...$('planeGrid').querySelectorAll('.math-label'),...labels.querySelectorAll('.halo')]
+          .filter(el=>el!==pointLabel).map(el=>el.getBBox());
+        for(const [lx,ly] of [preferred,[sx[0]+22,sx[1]-18],[sx[0]-22,sx[1]-18],[sx[0]+24,sx[1]+40],[sx[0]-24,sx[1]+40]]) {
+          pointLabel.setAttribute('x',lx);pointLabel.setAttribute('y',ly);
+          const box=pointLabel.getBBox();
+          if(box.x>=6&&box.x+box.width<=754&&box.y>=5&&box.y+box.height<=480&&
+            obstacles.every(b=>box.x+box.width+6<b.x||b.x+b.width+6<box.x||box.y+box.height+6<b.y||b.y+b.height+6<box.y)) break;
+        }
+      }
+      const equation=add(labels,'text',{id:'supportEquation',x:0,y:0,class:'math-label halo',style:'fill:var(--line)'},'⟨r, x⟩ = σ');
+      add(equation,'tspan',{'baseline-shift':'sub',style:'font-size:20px'},'S');
+      add(equation,'tspan',{},'(r)');
+      positionSupportLabel(equation,result);
+    } else {
+      circle(directionLayer,[0,0],4,{fill:'var(--vector)'});
+      textAt(labels,[.17,.3],'r = 0',{class:'math-label halo',style:'fill:var(--vector)'});
+      add(labels,'text',{x:58,y:43,class:'math-label halo',style:'fill:var(--point);font-size:25px'},'Every point of S maximizes');
+    }
+    if(state.shape==='custom') {
+      const hullVertices=shape.vertices;
+      state.points.forEach((p,i)=>{
+        const el=$('handleLayer').querySelector(`[data-handle="${i}"]`),s=screen(p);
+        if(!el) return;
+        const boundary=hullVertices.some(v=>v[0]===p[0]&&v[1]===p[1]);
+        el.setAttribute('cx',s[0]); el.setAttribute('cy',s[1]);
+        const maximizes=result.all||result.face.some(v=>close(v[0],p[0])&&close(v[1],p[1]));
+        el.setAttribute('fill',maximizes?'var(--point-fill)':boundary?'var(--panel)':'var(--soft)');
+        el.setAttribute('stroke',maximizes?'var(--point)':'var(--set)');
+        el.setAttribute('stroke-dasharray',boundary?'':'3 2');
+        el.setAttribute('aria-label',`Control point ${i+1} at ${coords(p)}. ${boundary?'On the hull.':'Inside the hull.'} Use arrow keys to move.`);
+      });
+    }
+    // Persistent handle: pointer capture survives redraws, including at r = 0.
+    const vectorScreen=screen(result.u);
+    for(const id of ['vectorPoint','vectorHitArea']) {
+      $(id).setAttribute('cx',vectorScreen[0]);$(id).setAttribute('cy',vectorScreen[1]);
+    }
+    $('vectorHandle').setAttribute('aria-label',`Vector r = ${coords(result.u)}. Drag or use arrow keys to move its tip; length is limited to 3.`);
+    $('geometry').setAttribute('role','group');
+    $('geometryDescription').textContent=result.all?'The whole set maximizes the zero objective. No unique supporting hyperplane exists.':`Direction ${formatAnglePi(state.theta)} radians. Support value ${fmt(result.h)}. ${result.face.length>1?'An entire face maximizes.':`Maximizer ${coords(result.x)}.`}`;
+  }
+  // Include all polygon edge-normal angles so even narrow corners appear in the curve.
+  function edgeAngles(vertices) {
+    if(vertices.length<2) return [];
+    return vertices.map((p,i)=>{
+      const q=vertices[(i+1)%vertices.length],dx=q[0]-p[0],dy=q[1]-p[1];
+      return (Math.atan2(-dx,dy)*180/Math.PI+360)%360;
+    });
+  }
+  function curveData(shape) {
+    if(curveCache) return curveCache;
+    const angles=Array.from({length:721},(_,i)=>i/2);
+    if(shape.kind==='polygon') angles.push(...edgeAngles(shape.vertices));
+    angles.sort((a,b)=>a-b);
+    curveCache=angles.map(theta=>[theta,support(shape,theta,1).h]);
+    return curveCache;
+  }
+  function renderCurve(shape,result) {
+    const plot=$('plot');
+    // Preserve accessible title/description when rebuilding the chart.
+    while(plot.children.length>2) plot.lastElementChild.remove();
+    const samples=curveData(shape).map(([t,h])=>[t,h*state.alpha]);
+    // Fixed vertical scale across alpha makes positive homogeneity visually apparent.
+    // Use the full slider range only while length control is enabled.
+    const maxAlpha=state.scaleEnabled?3:1, baseValues=curveData(shape).map(v=>v[1]);
+    const low=Math.min(0,...baseValues.map(v=>v*maxAlpha)),high=Math.max(0,...baseValues.map(v=>v*maxAlpha));
+    const span=Math.max(high-low,.5), yMin=low-span*.10,yMax=high+span*.18;
+    const box={x:62,y:35,w:508,h:204}, sx=t=>box.x+t/360*box.w,sy=v=>box.y+(yMax-v)/(yMax-yMin)*box.h;
+    const rough=(yMax-yMin)/4,power=10**Math.floor(Math.log10(rough)),q=rough/power;
+    const tick=(q<=1?1:q<=2?2:q<=2.5?2.5:q<=5?5:10)*power;
+    const tickDecimals=Math.max(0,-Math.floor(Math.log10(tick)))+(close(tick/power,2.5)?1:0);
+    for(let v=Math.ceil(yMin/tick)*tick;v<=yMax+1e-9;v+=tick) {
+      const y=sy(v);
+      add(plot,'line',{x1:box.x,y1:y,x2:box.x+box.w,y2:y,class:close(v,0)?'axis':'grid-line'});
+      add(plot,'text',{x:box.x-11,y:y+6,'text-anchor':'end','font-size':16},fmt(v,tickDecimals));
+    }
+    for(const t of [0,90,180,270,360]) {
+      add(plot,'line',{x1:sx(t),y1:box.y,x2:sx(t),y2:box.y+box.h,class:'grid-line'});
+      add(plot,'text',{x:sx(t),y:box.y+box.h+28,'text-anchor':'middle','font-size':16},formatAnglePi(t));
+    }
+    const curveLabel=add(plot,'text',{x:box.x,y:22,class:'math-label',style:'fill:var(--line)'},'σ');
+    add(curveLabel,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'S');
+    add(curveLabel,'tspan',{},'(αe');
+    add(curveLabel,'tspan',{'baseline-shift':'sub',style:'font-size:16px'},'θ');
+    add(curveLabel,'tspan',{},')');
+    const path=samples.map(([t,h],i)=>`${i?'L':'M'}${sx(t).toFixed(3)},${sy(h).toFixed(3)}`).join(' ');
+    add(plot,'path',{d:path,fill:'none',stroke:'var(--line)','stroke-width':3,'stroke-linejoin':'round'});
+    const markerX=sx(state.theta),markerY=sy(result.h);
+    add(plot,'line',{x1:markerX,y1:box.y,x2:markerX,y2:box.y+box.h,stroke:'var(--vector)','stroke-width':1.5,'stroke-dasharray':'4 5',opacity:.65});
+    add(plot,'circle',{id:'curveMarker',cx:markerX,cy:markerY,r:6,fill:'var(--point)',stroke:'var(--panel)','stroke-width':2});
+    // Annotation follows the marker, clamped away from the plot's edges.
+    const anchor=state.theta>285?'end':state.theta<60?'start':'middle';
+    const labelX=clamp(markerX,box.x+7,box.x+box.w-7);
+    add(plot,'text',{x:labelX,y:Math.max(box.y+18,markerY-15),class:'halo','text-anchor':anchor,style:'fill:var(--point)','font-size':18},fmt(result.h));
+  }
+  function updateReadouts(shape,r) {
+    $('thetaValue').textContent=formatAnglePi(state.theta);
+    $('theta').setAttribute('aria-valuetext',`${formatAnglePi(state.theta)} radians`);
+    $('alphaValue').textContent=fmt(state.alpha,2);
+    $('alpha').disabled=!state.scaleEnabled;
+    $('curveTag').textContent=`α = ${fmt(state.alpha,2)}`;
+    $('supportValue').textContent=fmt(r.h);
+    $('directionValue').textContent=coords(r.u);
+    // $('homogeneity').textContent=`${fmt(r.h)} = ${fmt(state.alpha,2)} × ${fmt(r.base)} (rounded)`;
+    $('edgeButton').hidden=shape.kind!=='polygon';
+    $('edgeButton').disabled=shape.kind==='polygon'&&(shape.vertices.length<2||r.all);
+    const multi=r.face.length>1;
+    // $('faceTag').classList.toggle('face',multi||r.all);
+    // $('faceTag').textContent=r.all?'All of S':multi?(shape.vertices.length===2?'Entire segment':'Entire edge'):'One maximizer';
+    $('pointLabelText').textContent=r.all?'Maximizing set':'Maximizing point';
+    $('pointSymbol').toggleAttribute('hidden',r.all);
+    $('pointDefinition').hidden=r.all;
+    $('pointValue').textContent=r.all?'All of S':coords(r.x);
+    $('pointDetail').hidden=!r.all&&!multi;
+    $('pointFaceDetail').hidden=r.all||!multi;
+    $('pointZeroDetail').hidden=!r.all;
+    if(state.shape==='custom') $('shapeNote').textContent=`Drag the handles; S is their convex hull (${shape.vertices.length} vertices). Arrow keys also work.`;
+    else $('shapeNote').textContent=shape.note;
+    // Supporting-hyperplane explanation is hidden along with its DOM updates.
+    // if(r.all) {
+    //   $('explanationLead').textContent='The zero direction';
+    //   $('explanationText').textContent='Every point of S has value 0. The equation ⟨0, x⟩ = 0 holds on the whole plane, so it does not specify a supporting hyperplane.';
+    // } else if(multi) {
+    //   $('explanationLead').textContent='An entire face maximizes';
+    //   $('explanationText').textContent='Every point on the pink face has the same maximal inner product. Turn the direction slightly to see a single endpoint take over.';
+    // } else if(state.scaleEnabled) {
+    //   $('explanationLead').textContent='Positive homogeneity';
+    //   $('explanationText').textContent='Change α while keeping θ fixed: the support value scales with the arrow’s length. For α > 0, the supporting hyperplane and the maximizing point stay in place.';
+    // } else {
+    //   $('explanationLead').textContent='A supporting hyperplane';
+    //   $('explanationText').textContent='Move a line perpendicular to r as far as possible in direction r while it still touches S. Its contact points maximize ⟨r, x⟩; all of S lies on the ≤ side.';
+    // }
+  }
+  function render() {
+    pendingFrame=0;
+    const scale=state.scaleEnabled?60:state.shape==='custom'?70:85;
+    if(vectorDrag===null&&plane.scale!==scale) {plane.scale=scale;drawGrid();}
+    const shape=currentShape(),result=support(shape,state.theta,state.alpha);
+    renderGeometry(shape,result); renderCurve(shape,result); updateReadouts(shape,result);
+  }
+  function scheduleRender() { if(!pendingFrame) pendingFrame=requestAnimationFrame(render); }
+  function announce() { $('announce').textContent=`${currentShape().name}. ${$('geometryDescription').textContent}`; }
+  function pointerWorld(event) {
+    const p=new DOMPoint(event.clientX,event.clientY).matrixTransform($('geometry').getScreenCTM().inverse());
+    return [(p.x-plane.cx)/plane.scale,(plane.cy-p.y)/plane.scale];
+  }
+  function setVectorPosition(position) {
+    const length=Math.hypot(...position);
+    state.alpha=Math.min(3,length);
+    // At the origin the direction is undefined, so retain the previous angle.
+    if(length>0) {
+      state.theta=(Math.atan2(position[1],position[0])*180/Math.PI+360)%360;
+      const cardinal=Math.round(state.theta/90)*90;
+      if(Math.abs(state.theta-cardinal)<1e-10)state.theta=cardinal%360;
+    }
+    state.scaleEnabled=true;$('scaleEnabled').checked=true;$('alpha').disabled=false;
+    $('theta').value=state.theta;$('alpha').value=state.alpha;
+  }
+  $('vectorHandle').addEventListener('pointerdown',event=>{
+    if(event.button!==0||vectorDrag!==null||dragIndex!==null)return;
+    event.preventDefault();
+    const pointer=pointerWorld(event),u=unit(state.theta).map(v=>state.alpha*v);
+    vectorDrag={pointerId:event.pointerId,offset:pointer.map((v,i)=>v-u[i])};
+    $('vectorHandle').setPointerCapture(event.pointerId);
+    $('vectorHandle').classList.add('dragging');$('vectorHandle').focus({preventScroll:true});
+  });
+  $('vectorHandle').addEventListener('pointermove',event=>{
+    if(vectorDrag===null||event.pointerId!==vectorDrag.pointerId)return;
+    event.preventDefault();
+    let position=pointerWorld(event).map((v,i)=>v-vectorDrag.offset[i]);
+    if(Math.hypot(...position)*plane.scale<4)position=[0,0];
+    setVectorPosition(position);scheduleRender();
+  });
+  function finishVectorDrag(event) {
+    if(vectorDrag===null||(event&&event.pointerId!==vectorDrag.pointerId))return;
+    const pointerId=vectorDrag.pointerId;vectorDrag=null;
+    if($('vectorHandle').hasPointerCapture(pointerId))$('vectorHandle').releasePointerCapture(pointerId);
+    $('vectorHandle').classList.remove('dragging');render();announce();
+  }
+  for(const type of ['pointerup','pointercancel','lostpointercapture'])$('vectorHandle').addEventListener(type,finishVectorDrag);
+  $('vectorHandle').addEventListener('keydown',event=>{
+    const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,1],ArrowDown:[0,-1]}[event.key];
+    if(!direction||vectorDrag!==null)return;
+    event.preventDefault();const step=event.shiftKey?.25:.05,u=unit(state.theta).map(v=>state.alpha*v);
+    setVectorPosition(u.map((v,i)=>v+step*direction[i]));render();announce();
+  });
+  $('shape').addEventListener('change',()=>{state.shape=$('shape').value;curveCache=null;makeHandles();render();announce();});
+  $('theta').addEventListener('input',()=>{state.theta=Number($('theta').value);scheduleRender();});
+  $('theta').addEventListener('change',announce);
+  $('alpha').addEventListener('input',()=>{state.alpha=Number($('alpha').value);scheduleRender();});
+  $('alpha').addEventListener('change',announce);
+  $('scaleEnabled').addEventListener('change',()=>{
+    state.scaleEnabled=$('scaleEnabled').checked;
+    if(!state.scaleEnabled) {state.alpha=1;$('alpha').value='1';}
+    render();announce();
+  });
+  $('edgeButton').addEventListener('click',()=>{
+    const angles=edgeAngles(currentShape().vertices).sort((a,b)=>a-b);
+    // Advance to the next edge normal, wrapping around; never round this angle.
+    const next=angles.find(t=>t>state.theta+1e-7)??angles[0];
+    state.theta=next; $('theta').value=next; render();announce();
+  });
+  // Theme switching temporarily disabled; the document uses fixed light colors.
+  // const darkPreference=matchMedia('(prefers-color-scheme: dark)');
+  // function applyTheme() { document.documentElement.dataset.theme=state.theme==='system'?(darkPreference.matches?'dark':'light'):state.theme; }
+  // darkPreference.addEventListener('change',applyTheme);
+  // $('theme').addEventListener('change',()=>{state.theme=$('theme').value;applyTheme();});
+  $('resetButton').addEventListener('click',()=>{
+    finishVectorDrag();
+    state.shape='asymmetric';state.theta=35;state.alpha=1;state.scaleEnabled=false;state.points=initialPoints.map(p=>p.slice());
+    $('shape').value='asymmetric';$('theta').value='35';$('alpha').value='1';$('scaleEnabled').checked=false;
+    curveCache=null;dragIndex=null;makeHandles();render();announce();
+  });
+
+  // Small deterministic tests of geometry, independent of rendering and browser UI.
+  function runSelfTests() {
+    const checks=[];
+    function test(name,fn) {try {if(!fn()) throw new Error('Assertion failed');checks.push({name,passed:true});}catch(error){checks.push({name,passed:false,error:error.message});}}
+    for(const theta of [0,45,90,180,359.9]) test(`Disk analytical value and contact at ${formatAnglePi(theta)}`,()=>{
+      const r=support(shapes.disk,theta);return close(r.h,1)&&close(Math.hypot(...r.x),1)&&close(dot(r.u,r.x),r.h);
+    });
+    test('Ellipse analytical value and contact',()=>{
+      const shape={kind:'ellipse',a:2,b:1},r=support(shape,45);
+      return close(r.h,Math.sqrt(2.5))&&close(r.x[0],4/Math.sqrt(5))&&close(r.x[1],1/Math.sqrt(5))&&close(r.x[0]**2/4+r.x[1]**2,1)&&close(dot(r.u,r.x),r.h);
+    });
+    test('Square axis direction has an entire edge',()=>{const r=support(shapes.square,0);return close(r.h,1)&&r.face.length===2&&r.face.every(p=>p[0]===1);});
+    test('Square diagonal has one maximizing vertex',()=>{const r=support(shapes.square,45);return r.face.length===1&&close(r.h,Math.SQRT2)&&r.x[0]===1&&r.x[1]===1;});
+    test('Near an edge normal does not create a false tie',()=>support(shapes.square,.0001).face.length===1);
+    test('Translated polygon may have negative support',()=>close(support({kind:'polygon',vertices:[[-3,-1],[-2,-1],[-2,1],[-3,1]]},0).h,-2));
+    test('Hull removes duplicates and interior points',()=>hull([[1,1],[0,0],[-1,-1],[1,-1],[-1,1],[1,1]]).length===4);
+    test('Hull supports a degenerate segment',()=>hull([[0,0],[1,0],[-1,0],[.5,0]]).length===2);
+    test('Hull supports a single point',()=>hull([[1,2],[1,2]]).length===1);
+    test('Segment normal exposes the whole segment',()=>support({kind:'polygon',vertices:hull([[-1,0],[0,0],[1,0]])},90).face.length===2);
+    test('Point support is its inner product',()=>close(support({kind:'polygon',vertices:[[1,2]]},90).h,2));
+    for(const [name,shape] of Object.entries(shapes)) {
+      test(`${name}: homogeneity and contact for positive scales`,()=>[0,.3,1,2,3].every(alpha=>[0,37,90,216,360].every(theta=>{
+        const a=support(shape,theta,alpha),b=support(shape,theta);
+        return close(a.h,alpha*b.h)&&(alpha===0?a.all&&a.x===null:close(dot(a.u,a.x),a.h)&&close(a.x[0],b.x[0])&&close(a.x[1],b.x[1]));
+      })));
+      test(`${name}: full rotation is periodic`,()=>{const a=support(shape,0),b=support(shape,360);return close(a.h,b.h)&&a.face.length===b.face.length;});
+      if(shape.kind==='polygon') {
+        test(`${name}: all vertices lie in the support half-plane`,()=>Array.from({length:73},(_,i)=>i*5).every(theta=>{
+          const r=support(shape,theta);return shape.vertices.every(v=>dot(r.u,v)<=r.h+1e-10)&&r.face.every(v=>close(dot(r.u,v),r.h));
+        }));
+        test(`${name}: every outward edge normal exposes an edge`,()=>edgeAngles(shape.vertices).every(theta=>support(shape,theta).face.length>=2));
+      }
+    }
+    const failed=checks.filter(c=>!c.passed);
+    return {passed:checks.length-failed.length,total:checks.length,failed,checks};
+  }
+  // Inspectable API for teaching and the accompanying offline browser checks.
+  window.SupportDemo={
+    getState:()=>({...state,points:state.points.map(p=>p.slice()),camera:{...plane},result:support(currentShape(),state.theta,state.alpha)}),
+    geometry:{hull,support,shapes,edgeAngles},runSelfTests
+  };
+  // applyTheme();
+  $('shape').value=state.shape;
+  drawGrid();render();
+  const tests=runSelfTests();
+  // The classroom view omits the details panel; checks remain available through SupportDemo.runSelfTests().
+  // $('testStatus').textContent=tests.failed.length?`Geometry checks failed: ${tests.failed.map(t=>t.name).join('; ')}`:`${tests.passed}/${tests.total} geometry checks passed (analytical contacts, edge ties, homogeneity, hulls, and periodicity).`;
+  // if(tests.failed.length) document.querySelector('details').open=true;
+  if(tests.failed.length) console.error('Geometry self-tests failed',tests.failed);
+})();
+</script>
+</body>
+</html>
